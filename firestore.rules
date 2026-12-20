@@ -110,10 +110,10 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // 8. Contact Messages - anyone can create, admin read only
+    // 8. Contact Messages - legacy, replaced by `mail`. Closed to new entries; admins keep the old ones.
     match /contactMessages/{messageId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if false;
       allow update, delete: if isAdmin();
     }
 
@@ -139,8 +139,13 @@ service cloud.firestore {
         && data.message is map
         && data.message.keys().hasOnly(['subject', 'text', 'html'])
         && data.message.subject == 'New Contact Message: ' + data.subject
-        && isTextUpTo(data.message.text, 12000)
-        && (!('html' in data.message) || isTextUpTo(data.message.html, 12000));
+        && isTextUpTo(data.message.text, 20000)
+        // Escaping can make a message up to six times longer. The pattern allows no tags but <p> and
+        // <strong>, so visitor text can't carry a disguised link even if it skips the form.
+        && (!('html' in data.message) || (
+          isTextUpTo(data.message.html, 70000)
+          && data.message.html.matches('([^<]|</?(p|strong)>)*')
+        ));
     }
 
     match /mail/{mailId} {
@@ -277,33 +282,44 @@ service cloud.firestore {
       return isSignedIn() && resource.data.submittedBy == request.auth.uid;
     }
 
-    function createsOwnSubmission() {
-      return isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
+    // Set by admins or approveListing, never by the submitter. `status` is handled separately,
+    // because the submitter does send it once, as 'pending'.
+    function adminOnlyFields() {
+      return ['approved', 'approvedAt', 'approvedBy', 'expiresAt', 'ratingAverage', 'ratingCount', 'ratingBreakdown'];
     }
 
-    function keepsSubmitter() {
-      return request.resource.data.submittedBy == resource.data.submittedBy;
+    function createsOwnSubmission() {
+      return isSignedIn()
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && !request.resource.data.keys().hasAny(adminOnlyFields());
+    }
+
+    function updatesOwnSubmission() {
+      return ownsStoredSubmission()
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(adminOnlyFields().concat(['status', 'submittedBy']));
     }
 
     match /accommodations_submissions/{docId} {
       allow read, delete: if isAdmin() || ownsStoredSubmission();
       allow create: if isAdmin() || createsOwnSubmission();
-      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
     match /restaurants_submissions/{docId} {
       allow read, delete: if isAdmin() || ownsStoredSubmission();
       allow create: if isAdmin() || createsOwnSubmission();
-      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
     match /service_providers_submissions/{docId} {
       allow read, delete: if isAdmin() || ownsStoredSubmission();
       allow create: if isAdmin() || createsOwnSubmission();
-      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
     match /attractions_submissions/{docId} {
       allow read, delete: if isAdmin() || ownsStoredSubmission();
       allow create: if isAdmin() || createsOwnSubmission();
-      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
   }
 }

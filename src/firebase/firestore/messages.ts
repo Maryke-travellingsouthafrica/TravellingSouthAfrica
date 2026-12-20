@@ -1,6 +1,7 @@
 'use client';
 
 import { addDoc, collection, serverTimestamp, Firestore } from 'firebase/firestore';
+import { unlinkText, visitorHtml } from '../../../functions/src/email-text';
 
 interface ContactMessageData {
   name: string;
@@ -22,12 +23,13 @@ export async function addContactMessage(firestore: Firestore, data: ContactMessa
     replyTo: data.email,
     message: {
       subject: `New Contact Message: ${data.subject}`,
-      text: `Name: ${data.name}\nEmail: ${data.email}\nSubject: ${data.subject}\n\nMessage:\n${data.message}`,
+      text: unlinkText(`Name: ${data.name}\nEmail: ${data.email}\nSubject: ${data.subject}\n\nMessage:\n${data.message}`),
+      // The `mail` rule in firestore.rules allows no tags here except <p> and <strong>.
       html: `
-        <p><strong>Name:</strong> ${data.name}</p>
-        <p><strong>Email:</strong> ${data.email}</p>
-        <p><strong>Subject:</strong> ${data.subject}</p>
-        <p><strong>Message:</strong> ${data.message}</p>
+        <p><strong>Name:</strong> ${visitorHtml(data.name)}</p>
+        <p><strong>Email:</strong> ${visitorHtml(data.email)}</p>
+        <p><strong>Subject:</strong> ${visitorHtml(data.subject)}</p>
+        <p><strong>Message:</strong> ${visitorHtml(data.message)}</p>
       `,
     },
   };

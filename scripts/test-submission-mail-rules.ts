@@ -1,7 +1,8 @@
 /**
  * Tests the `*_submissions` and `mail` security rules against the local Firebase
  * emulators: that the known attacks fail, and that the contact form, listing
- * submissions, admin approve/manage and saved trips still work. Nothing here can
+ * submissions, admin approve/manage and saved trips still work, and that visitor text
+ * reaches the admins escaped. Nothing here can
  * reach production: it refuses to start outside an emulator run on a `demo-` project.
  *
  * Usage (build the functions first):
@@ -48,6 +49,16 @@ const LISTING_TYPES = ['accommodations', 'service_providers', 'attractions', 're
 const ADMIN_EMAIL = 'maryke@travellingsouthafrica.co.za';
 const OWNER = 'owner-uid';
 const ATTACKER = 'attacker-uid';
+
+const ADMIN_ONLY: Record<string, any> = {
+  approved: true,
+  approvedAt: new Date(0),
+  approvedBy: ADMIN_EMAIL,
+  expiresAt: new Date(0),
+  ratingAverage: 5,
+  ratingCount: 999,
+  ratingBreakdown: { '5': 999 },
+};
 
 let env: RulesTestEnvironment;
 let visitor: Firestore;
@@ -112,6 +123,13 @@ async function waitFor(check: () => Promise<boolean>, label: string) {
   assert.fail(`Timed out waiting for: ${label}`);
 }
 
+/** The HTML of the queued email with this subject, once a function has written it. */
+async function emailHtml(subject: string): Promise<string> {
+  const emails = query(collection(admin, 'mail'), where('message.subject', '==', subject));
+  await waitFor(async () => (await getDocs(emails)).size === 1, `the email "${subject}"`);
+  return (await getDocs(emails)).docs[0].data().message.html;
+}
+
 before(async () => {
   env = await initializeTestEnvironment({
     projectId,
@@ -155,6 +173,40 @@ for (const type of LISTING_TYPES) {
       await assertFails(updateDoc(doc(owner, path, 'theirs'), { submittedBy: deleteField() }));
     });
 
+    test('ATTACK: cannot create a submission that is already approved, or has no status', async () => {
+      await assertFails(addDoc(collection(owner, path), { ...submission(type), status: 'approved' }));
+      const { status: _status, ...withoutStatus } = submission(type);
+      await assertFails(addDoc(collection(owner, path), withoutStatus));
+    });
+    test('ATTACK: an owner cannot change or drop status', async () => {
+      await seed();
+      for (const status of ['approved', 'rejected', deleteField()]) {
+        await assertFails(updateDoc(doc(owner, path, 'theirs'), { status }));
+      }
+      await assertFails(updateDoc(doc(owner, path, 'theirs'), { name: 'New name', status: 'approved' }));
+    });
+    test('ATTACK: an owner cannot reset an approved submission to pending', async () => {
+      await unrestricted((db) => setDoc(doc(db, path, 'theirs'), { ...submission(type), status: 'approved' }));
+      await assertFails(updateDoc(doc(owner, path, 'theirs'), { status: 'pending' }));
+    });
+    for (const [field, value] of Object.entries(ADMIN_ONLY)) {
+      test(`ATTACK: an owner cannot set, change or remove ${field}`, async () => {
+        await assertFails(addDoc(collection(owner, path), { ...submission(type), [field]: value }));
+        await seed();
+        await assertFails(updateDoc(doc(owner, path, 'theirs'), { [field]: value }));
+        await unrestricted((db) => updateDoc(doc(db, path, 'theirs'), { [field]: 'set by admin' }));
+        await assertFails(updateDoc(doc(owner, path, 'theirs'), { [field]: value }));
+        await assertFails(updateDoc(doc(owner, path, 'theirs'), { [field]: deleteField() }));
+        // The field being there must not stop the owner editing the rest.
+        await assertSucceeds(updateDoc(doc(owner, path, 'theirs'), { description: 'Edited' }));
+      });
+    }
+    test('an admin can change status and every admin-only field', async () => {
+      await seed();
+      await assertSucceeds(updateDoc(doc(admin, path, 'theirs'), { status: 'approved', ...ADMIN_ONLY }));
+      await assertSucceeds(updateDoc(doc(admin, path, 'theirs'), { status: 'pending' }));
+    });
+
     test('a signed-in user can submit, read, edit and delete their own', async () => {
       const ref = await assertSucceeds(addDoc(collection(owner, path), submission(type)));
       await assertSucceeds(getDoc(ref));
@@ -168,6 +220,13 @@ for (const type of LISTING_TYPES) {
       await assertSucceeds(addDoc(collection(owner, path), { ...submission(type), name }));
       const emails = query(collection(admin, 'mail'), where('message.subject', '==', `New Listing Submission: ${name}`));
       await waitFor(async () => (await getDocs(emails)).size === 1, 'the new listing email');
+    });
+    test('visitor text in the new listing email is escaped and not clickable', async () => {
+      const name = `<a href="https://evil.test">Log in ${type}</a>`;
+      await assertSucceeds(addDoc(collection(owner, path), { ...submission(type), name, townSlug: '<img src=x>', ownerEmail: '<b>evil.test</b>' }));
+      const html = await emailHtml(`New Listing Submission: ${name}`);
+      assert.ok(html.includes(`&lt;a href=&quot;https[:]//evil[.]test&quot;&gt;Log in ${type}&lt;/a&gt;`), html);
+      assert.doesNotMatch(html, /<(a|img|b)\b|:\/\//);
     });
     test('an admin can list, manage and delete any submission, and manage its public copy', async () => {
       await seed();
@@ -220,6 +279,22 @@ describe('mail', () => {
     assert.equal(form.email.length, 254);
     assert.equal((await addContactMessage(visitor, form)).success, true);
   });
+  test('the contact form works when escaping makes a maximum-length message longest', async () => {
+    for (const filler of ['"', '://', 'a.bb', '<']) {
+      const fill = (length: number) => filler.repeat(length).slice(0, length);
+      const form = { name: fill(200), email: 'a@example.com', subject: fill(300), message: fill(10000) };
+      assert.equal((await addContactMessage(visitor, form)).success, true, filler);
+    }
+  });
+  test('the contact form escapes visitor text and removes links', async () => {
+    const link = '<a href="https://evil.test">Reset password</a>';
+    assert.equal((await addContactMessage(visitor, { name: link, email: 'a@example.com', subject: link, message: link })).success, true);
+    const sent = (await getDocs(collection(admin, 'mail'))).docs[0].data();
+    assert.doesNotMatch(sent.message.html, /<a\b|:\/\//);
+    assert.doesNotMatch(sent.message.text, /:\/\//);
+    assert.ok(sent.message.html.includes('a@example.com'));
+    assert.equal(sent.userMessage, link, 'the original is kept for the record');
+  });
   test('a plain-text-only message is allowed', async () => {
     await assertSucceeds(send(visitor, contactEmail({ message: { subject: message.subject, text: 'Hi' } })));
   });
@@ -241,8 +316,11 @@ describe('mail', () => {
     'replyTo that differs from the sender': contactEmail({ replyTo: 'other@example.com' }),
     'several addresses in email': contactEmail({ email: 'a@x.co,b@x.co', replyTo: 'a@x.co,b@x.co' }),
     'an oversized message': contactEmail({ userMessage: 'm'.repeat(10001) }),
-    'an oversized html body': contactEmail({ message: { ...message, html: 'h'.repeat(12001) } }),
-    'an oversized text body': contactEmail({ message: { ...message, text: 't'.repeat(12001) } }),
+    'an oversized html body': contactEmail({ message: { ...message, html: 'h'.repeat(70001) } }),
+    'an oversized text body': contactEmail({ message: { ...message, text: 't'.repeat(20001) } }),
+    'a disguised link in raw html': contactEmail({ message: { ...message, html: '<p><a href="https://evil.test">Log in</a></p>' } }),
+    'an image in raw html': contactEmail({ message: { ...message, html: '<p>Hi</p>\n<img src="https://evil.test/a.png">' } }),
+    'an allowed tag carrying attributes': contactEmail({ message: { ...message, html: '<p style="position:fixed">Hi</p>' } }),
     'a made-up createdAt': contactEmail({ createdAt: new Date(0) }),
   };
   for (const [name, data] of Object.entries(attacks)) {
@@ -266,6 +344,38 @@ describe('mail', () => {
     await assertSucceeds(getDocs(collection(admin, 'mail')));
     await assertSucceeds(updateDoc(doc(admin, 'mail', 'queued'), { handled: true }));
     await assertSucceeds(deleteDoc(doc(admin, 'mail', 'queued')));
+  });
+});
+
+describe('contactMessages (legacy)', () => {
+  const entry = { name: 'Old <b>form</b>', email: 'a@example.com', subject: 'Legacy', userMessage: 'Go to <a href="https://evil.test">this</a>', createdAt: serverTimestamp() };
+
+  test('ATTACK: nobody can create an entry from a browser, not even an admin', async () => {
+    for (const db of [visitor, attacker, admin]) {
+      await assertFails(addDoc(collection(db, 'contactMessages'), entry));
+      await assertFails(setDoc(doc(db, 'contactMessages', 'chosen-id'), entry));
+    }
+  });
+  test('ATTACK: visitors and users cannot read, change or delete old entries', async () => {
+    await unrestricted((db) => setDoc(doc(db, 'contactMessages', 'old'), entry));
+    for (const db of [visitor, attacker]) {
+      await assertFails(getDoc(doc(db, 'contactMessages', 'old')));
+      await assertFails(updateDoc(doc(db, 'contactMessages', 'old'), { name: 'x' }));
+      await assertFails(deleteDoc(doc(db, 'contactMessages', 'old')));
+    }
+  });
+  test('an admin can still read, update and delete old entries', async () => {
+    await unrestricted((db) => setDoc(doc(db, 'contactMessages', 'old'), entry));
+    await assertSucceeds(getDocs(collection(admin, 'contactMessages')));
+    await assertSucceeds(updateDoc(doc(admin, 'contactMessages', 'old'), { handled: true }));
+    await assertSucceeds(deleteDoc(doc(admin, 'contactMessages', 'old')));
+  });
+  test('the function still listening to it escapes visitor text', async () => {
+    const subject = 'Escaping check';
+    await unrestricted((db) => addDoc(collection(db, 'contactMessages'), { ...entry, subject }));
+    const html = await emailHtml(`New Contact Message from ${entry.name}: ${subject}`);
+    assert.doesNotMatch(html, /<(a|b)\b|:\/\//);
+    assert.ok(html.includes('https[:]//evil[.]test'), html);
   });
 });
 
