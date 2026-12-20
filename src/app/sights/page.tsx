@@ -38,7 +38,6 @@ interface Attraction extends ListingRatingFields {
   imageUrls: string[];
   approved: boolean;
   ownerUid: string;
-  ownerEmail: string;
   createdAt: Timestamp;
 }
 

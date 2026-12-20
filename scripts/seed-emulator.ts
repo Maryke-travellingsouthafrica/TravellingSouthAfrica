@@ -68,12 +68,14 @@ async function seedListing(collectionName: string, id: string, owner: { uid: str
     ...fields,
     submittedBy: owner.uid,
     ownerUid: owner.uid,
-    ownerEmail: owner.email,
     createdAt: Timestamp.now(),
   };
-  await db.doc(`${collectionName}_submissions/${id}`).set({ ...shared, status: 'approved' }, { merge: true });
+  await db.doc(`${collectionName}_submissions/${id}`).set(
+    { ...shared, status: 'approved', ownerEmail: owner.email, approvedAt: FieldValue.serverTimestamp(), approvedBy: 'maryke@travellingsouthafrica.co.za' },
+    { merge: true }
+  );
   await db.doc(`${collectionName}/${id}`).set(
-    { ...shared, status: 'approved', approved: true, approvedAt: FieldValue.serverTimestamp(), approvedBy: 'maryke@travellingsouthafrica.co.za' },
+    { ...shared, status: 'approved', approved: true, approvedAt: FieldValue.serverTimestamp() },
     { merge: true }
   );
 }

@@ -93,7 +93,7 @@ function submission(type: (typeof LISTING_TYPES)[number], uid = OWNER) {
     ...(type !== 'attractions' ? { contactPhone: '0440000000' } : {}),
     submittedBy: uid,
     ownerUid: uid,
-    ownerEmail: 'owner@example.com',
+    ownerEmail: uid === OWNER ? 'owner@example.com' : 'attacker@example.com',
     imageUrls: [],
     createdAt: serverTimestamp(),
     status: 'pending',
@@ -223,7 +223,8 @@ for (const type of LISTING_TYPES) {
     });
     test('visitor text in the new listing email is escaped and not clickable', async () => {
       const name = `<a href="https://evil.test">Log in ${type}</a>`;
-      await assertSucceeds(addDoc(collection(owner, path), { ...submission(type), name, townSlug: '<img src=x>', ownerEmail: '<b>evil.test</b>' }));
+      // Only an admin can send an ownerEmail that isn't their own.
+      await assertSucceeds(addDoc(collection(admin, path), { ...submission(type), name, townSlug: '<img src=x>', ownerEmail: '<b>evil.test</b>' }));
       const html = await emailHtml(`New Listing Submission: ${name}`);
       assert.ok(html.includes(`&lt;a href=&quot;https[:]//evil[.]test&quot;&gt;Log in ${type}&lt;/a&gt;`), html);
       assert.doesNotMatch(html, /<(a|img|b)\b|:\/\//);

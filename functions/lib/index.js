@@ -43,6 +43,7 @@ const logger = __importStar(require("firebase-functions/logger"));
 const app_1 = require("firebase-admin/app");
 const firestore_2 = require("firebase-admin/firestore");
 const email_text_1 = require("./email-text");
+const public_listing_1 = require("./public-listing");
 const review_stats_1 = require("./review-stats");
 const admin_emails_json_1 = __importDefault(require("./admin-emails.json"));
 // Initialize Firebase Admin SDK
@@ -90,26 +91,23 @@ exports.approveListing = (0, https_1.onCall)(async (request) => {
         throw new https_1.HttpsError("permission-denied", "You must be an admin to approve listings.");
     }
     const submissionRef = adminDb.collection(`${collectionName}_submissions`).doc(submissionId);
-    const submissionDoc = await submissionRef.get();
-    if (!submissionDoc.exists) {
-        throw new https_1.HttpsError("not-found", "Submission document not found.");
-    }
-    const data = submissionDoc.data();
-    if (!data) {
-        throw new https_1.HttpsError("internal", "Submission data is empty.");
-    }
-    // Submitters control their submission's fields, so a rating must never be copied across.
-    delete data.ratingAverage;
-    delete data.ratingCount;
-    delete data.ratingBreakdown;
-    await adminDb.collection(collectionName).doc(submissionId).set({
-        ...data,
-        approved: true,
-        approvedAt: firestore_2.FieldValue.serverTimestamp(),
-        approvedBy: userEmail,
+    const listingRef = adminDb.collection(collectionName).doc(submissionId);
+    await adminDb.runTransaction(async (transaction) => {
+        const [submissionDoc, listingDoc] = await transaction.getAll(submissionRef, listingRef);
+        const submission = submissionDoc.data();
+        if (!submission) {
+            throw new https_1.HttpsError("not-found", "Submission document not found.");
+        }
+        const dropped = (0, public_listing_1.unexpectedFields)(submission);
+        if (dropped.length > 0) {
+            logger.warn(`Not published for ${collectionName}/${submissionId}: ${dropped.join(", ")}`);
+        }
+        const approvedAt = firestore_2.FieldValue.serverTimestamp();
+        transaction.set(listingRef, { ...(0, public_listing_1.toPublicListing)(submission, listingDoc.data()), approved: true, approvedAt });
+        // Who approved it is an admin's login email, so it is recorded here and not on the public listing.
+        transaction.update(submissionRef, { status: "approved", approvedAt, approvedBy: userEmail });
     });
-    await submissionRef.update({ status: "approved" });
-    // Re-approving replaces the public doc, so restore the rating from any existing
+    // Un-approving deletes the public doc and its rating, so restore it from any existing
     // reviews. A failure here shouldn't report the approval itself as failed.
     await recalculateListingRating(collectionName, submissionId).catch((error) => {
         logger.error(`Rating not restored for ${collectionName}/${submissionId}`, error);
@@ -124,9 +122,14 @@ exports.unapproveListing = (0, https_1.onCall)(async (request) => {
     if (!isAdminByEmail(userEmail)) {
         throw new https_1.HttpsError("permission-denied", "You must be an admin.");
     }
-    await adminDb.collection(collectionName).doc(docId).delete();
+    const listingRef = adminDb.collection(collectionName).doc(docId);
     const submissionRef = adminDb.collection(`${collectionName}_submissions`).doc(docId);
-    await submissionRef.update({ status: "pending" });
+    await adminDb.runTransaction(async (transaction) => {
+        // The public copy may hold the only expiry date, and it is about to be deleted.
+        const expiresAt = (await transaction.get(listingRef)).get("expiresAt");
+        transaction.delete(listingRef);
+        transaction.update(submissionRef, { status: "pending", ...(expiresAt === undefined ? {} : { expiresAt }) });
+    });
     return { success: true, message: "Listing has been un-approved and returned to pending." };
 });
 // Delete a listing submission entirely
