@@ -117,9 +117,34 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // 8b. Mail (Trigger Email extension) - anyone can create, admin read/manage
+    // 8b. Mail (Trigger Email extension) - every doc here is SENT as an email, so the only thing a
+    // visitor may create is the contact form's message to our own inbox. Cloud Functions queue their
+    // emails through the Admin SDK, which bypasses these rules.
+    // Fields mirror addContactMessage() in src/firebase/firestore/messages.ts; the size limits on
+    // name, email, subject and userMessage mirror the form in src/app/contact/page.tsx.
+    function isTextUpTo(value, maxLength) {
+      return value is string && value.size() >= 1 && value.size() <= maxLength;
+    }
+
+    function isContactFormEmail(data) {
+      return data.keys().hasOnly(['name', 'email', 'subject', 'userMessage', 'createdAt', 'to', 'replyTo', 'message'])
+        && data.to == ['maryke@travellingsouthafrica.co.za']
+        && isTextUpTo(data.name, 200)
+        && isTextUpTo(data.email, 254)
+        && data.email.matches('[^@\\s,;<>]+@[^@\\s,;<>]+')
+        && data.replyTo == data.email
+        && isTextUpTo(data.subject, 300)
+        && isTextUpTo(data.userMessage, 10000)
+        && data.createdAt == request.time
+        && data.message is map
+        && data.message.keys().hasOnly(['subject', 'text', 'html'])
+        && data.message.subject == 'New Contact Message: ' + data.subject
+        && isTextUpTo(data.message.text, 12000)
+        && (!('html' in data.message) || isTextUpTo(data.message.html, 12000));
+    }
+
     match /mail/{mailId} {
-      allow create: if true;
+      allow create: if isContactFormEmail(request.resource.data);
       allow read, update, delete: if isAdmin();
     }
 
@@ -246,17 +271,39 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- LISTING SUBMISSIONS ----
+    // Ownership is always judged on the doc as stored: request.resource is whatever the caller sends.
+    function ownsStoredSubmission() {
+      return isSignedIn() && resource.data.submittedBy == request.auth.uid;
+    }
+
+    function createsOwnSubmission() {
+      return isSignedIn() && request.resource.data.submittedBy == request.auth.uid;
+    }
+
+    function keepsSubmitter() {
+      return request.resource.data.submittedBy == resource.data.submittedBy;
+    }
+
     match /accommodations_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
     }
     match /restaurants_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
     }
     match /service_providers_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
     }
     match /attractions_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || (ownsStoredSubmission() && keepsSubmitter());
     }
   }
 }

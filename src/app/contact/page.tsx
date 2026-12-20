@@ -14,11 +14,13 @@ import { useFirestore } from '@/firebase';
 import { useState } from 'react';
 import { addContactMessage } from '@/firebase/firestore/messages';
 
+// The limits mirror the `mail` rule in firestore.rules, so a long message is
+// explained here rather than rejected on sending.
 const contactFormSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  subject: z.string().min(1, 'Subject is required'),
-  message: z.string().min(1, 'Message is required'),
+  name: z.string().min(1, 'Name is required').max(200, 'Name must be 200 characters or fewer'),
+  email: z.string().email('Invalid email address').max(254, 'Email address is too long'),
+  subject: z.string().min(1, 'Subject is required').max(300, 'Subject must be 300 characters or fewer'),
+  message: z.string().min(1, 'Message is required').max(10000, 'Message must be 10,000 characters or fewer'),
 });
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
