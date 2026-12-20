@@ -35,6 +35,22 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(ratingFields());
     }
 
+    // Login emails belong on the submission, never on a listing anyone can read.
+    // A copy of PRIVATE_FIELDS in functions/src/public-listing.ts.
+    function privateListingFields() {
+      return ['ownerEmail', 'approvedBy'];
+    }
+
+    function createsNoPrivateFields() {
+      return !request.resource.data.keys().hasAny(privateListingFields());
+    }
+
+    // Removing them, or leaving an old copy untouched, is fine.
+    function addsNoPrivateFields() {
+      let changes = request.resource.data.diff(resource.data);
+      return !changes.affectedKeys().difference(changes.removedKeys()).hasAny(privateListingFields());
+    }
+
     // 1. Provinces - public read, admin write
     match /provinces/{provinceId} {
       allow read: if true;
@@ -253,26 +269,26 @@ service cloud.firestore {
     // ---- LEGACY COLLECTIONS (For backward compatibility, public read / admin write) ----
     match /accommodations/{docId} {
       allow read: if true;
-      allow create: if isAdmin() && createsNoRatingFields();
-      allow update: if isAdmin() && keepsRatingFields();
+      allow create: if isAdmin() && createsNoRatingFields() && createsNoPrivateFields();
+      allow update: if isAdmin() && keepsRatingFields() && addsNoPrivateFields();
       allow delete: if isAdmin();
     }
     match /restaurants/{docId} {
       allow read: if true;
-      allow create: if isAdmin() && createsNoRatingFields();
-      allow update: if isAdmin() && keepsRatingFields();
+      allow create: if isAdmin() && createsNoRatingFields() && createsNoPrivateFields();
+      allow update: if isAdmin() && keepsRatingFields() && addsNoPrivateFields();
       allow delete: if isAdmin();
     }
     match /service_providers/{docId} {
       allow read: if true;
-      allow create: if isAdmin() && createsNoRatingFields();
-      allow update: if isAdmin() && keepsRatingFields();
+      allow create: if isAdmin() && createsNoRatingFields() && createsNoPrivateFields();
+      allow update: if isAdmin() && keepsRatingFields() && addsNoPrivateFields();
       allow delete: if isAdmin();
     }
     match /attractions/{docId} {
       allow read: if true;
-      allow create: if isAdmin() && createsNoRatingFields();
-      allow update: if isAdmin() && keepsRatingFields();
+      allow create: if isAdmin() && createsNoRatingFields() && createsNoPrivateFields();
+      allow update: if isAdmin() && keepsRatingFields() && addsNoPrivateFields();
       allow delete: if isAdmin();
     }
 
@@ -288,17 +304,20 @@ service cloud.firestore {
       return ['approved', 'approvedAt', 'approvedBy', 'expiresAt', 'ratingAverage', 'ratingCount', 'ratingBreakdown'];
     }
 
+    // ownerEmail is the only record of who to contact, and an admin's address there stops the new
+    // listing email, so a submitter can only give their own. Admins can set it freely.
     function createsOwnSubmission() {
       return isSignedIn()
         && request.resource.data.submittedBy == request.auth.uid
         && request.resource.data.status == 'pending'
+        && request.resource.data.get('ownerEmail', null) == request.auth.token.get('email', null)
         && !request.resource.data.keys().hasAny(adminOnlyFields());
     }
 
     function updatesOwnSubmission() {
       return ownsStoredSubmission()
         && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(adminOnlyFields().concat(['status', 'submittedBy']));
+          .hasAny(adminOnlyFields().concat(['status', 'submittedBy', 'ownerEmail']));
     }
 
     match /accommodations_submissions/{docId} {
