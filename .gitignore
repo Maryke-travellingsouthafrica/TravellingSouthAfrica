@@ -58,3 +58,7 @@ firebase-export-*
 
 # client source material for Dec 2026 amendments (never commit)
 /client-brief-2026-12/
+
+# local working files (never commit)
+/Claude outputs/
+/TravellingSouthAfrica-source-*.zip
