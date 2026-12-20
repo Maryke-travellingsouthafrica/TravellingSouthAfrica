@@ -3,7 +3,8 @@ import { onCall, HttpsError } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore as adminGetFirestore, FieldValue } from "firebase-admin/firestore";
-import { computeRatingStats, escapeHtml, ratingStatsMatch } from "./review-stats";
+import { escapeHtml, visitorHtml } from "./email-text";
+import { computeRatingStats, ratingStatsMatch } from "./review-stats";
 import ADMIN_EMAILS from "./admin-emails.json";
 
 // Initialize Firebase Admin SDK
@@ -162,9 +163,9 @@ const defineListingNotification = (collectionName: string) => {
         `New Listing Submission: ${listing.name}`,
         `
           <p>A new <strong>${listingType}</strong> listing has been submitted for review.</p>
-          <p><strong>Name:</strong> ${listing.name}</p>
-          <p><strong>Town:</strong> ${listing.townSlug || "N/A"}</p>
-          <p><strong>Submitted by:</strong> ${listing.ownerEmail || "Unknown"}</p>
+          <p><strong>Name:</strong> ${visitorHtml(listing.name)}</p>
+          <p><strong>Town:</strong> ${visitorHtml(listing.townSlug || "N/A")}</p>
+          <p><strong>Submitted by:</strong> ${visitorHtml(listing.ownerEmail || "Unknown")}</p>
           <p>Please log in to the admin panel to review and approve this listing.</p>
         `
       );
@@ -242,10 +243,10 @@ export const onContactMessageCreate = onDocumentCreated(
       `New Contact Message from ${message.name}: ${message.subject}`,
       `
         <p>You have received a new contact message.</p>
-        <p><strong>Name:</strong> ${message.name}</p>
-        <p><strong>Email:</strong> ${message.email}</p>
-        <p><strong>Subject:</strong> ${message.subject}</p>
-        <p><strong>Message:</strong> ${message.userMessage}</p>
+        <p><strong>Name:</strong> ${visitorHtml(message.name)}</p>
+        <p><strong>Email:</strong> ${visitorHtml(message.email)}</p>
+        <p><strong>Subject:</strong> ${visitorHtml(message.subject)}</p>
+        <p><strong>Message:</strong> ${visitorHtml(message.userMessage)}</p>
       `
     );
 

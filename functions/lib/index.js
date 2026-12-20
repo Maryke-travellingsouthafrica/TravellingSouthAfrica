@@ -42,6 +42,7 @@ const https_1 = require("firebase-functions/v2/https");
 const logger = __importStar(require("firebase-functions/logger"));
 const app_1 = require("firebase-admin/app");
 const firestore_2 = require("firebase-admin/firestore");
+const email_text_1 = require("./email-text");
 const review_stats_1 = require("./review-stats");
 const admin_emails_json_1 = __importDefault(require("./admin-emails.json"));
 // Initialize Firebase Admin SDK
@@ -160,9 +161,9 @@ const defineListingNotification = (collectionName) => {
             .replace(/\b\w/g, (l) => l.toUpperCase());
         await sendNotificationEmail(admin_emails_json_1.default, `New Listing Submission: ${listing.name}`, `
           <p>A new <strong>${listingType}</strong> listing has been submitted for review.</p>
-          <p><strong>Name:</strong> ${listing.name}</p>
-          <p><strong>Town:</strong> ${listing.townSlug || "N/A"}</p>
-          <p><strong>Submitted by:</strong> ${listing.ownerEmail || "Unknown"}</p>
+          <p><strong>Name:</strong> ${(0, email_text_1.visitorHtml)(listing.name)}</p>
+          <p><strong>Town:</strong> ${(0, email_text_1.visitorHtml)(listing.townSlug || "N/A")}</p>
+          <p><strong>Submitted by:</strong> ${(0, email_text_1.visitorHtml)(listing.ownerEmail || "Unknown")}</p>
           <p>Please log in to the admin panel to review and approve this listing.</p>
         `);
         logger.info(`Notification email queued for listing ${listingId} in ${collectionName}_submissions.`);
@@ -204,11 +205,11 @@ exports.onReviewWritten = (0, firestore_1.onDocumentWritten)({ document: "review
                 subject: `New Review: ${review.listingTitle}`,
                 html: `
             <p>A new review has been submitted and is waiting for approval.</p>
-            <p><strong>Listing:</strong> ${(0, review_stats_1.escapeHtml)(review.listingTitle)}</p>
-            <p><strong>Rating:</strong> ${(0, review_stats_1.escapeHtml)(review.rating)} out of 5</p>
-            <p><strong>Reviewer:</strong> ${(0, review_stats_1.escapeHtml)(review.userName)}</p>
-            <p><strong>Title:</strong> ${(0, review_stats_1.escapeHtml)(review.title)}</p>
-            <p><strong>Review:</strong> ${(0, review_stats_1.escapeHtml)(review.body)}</p>
+            <p><strong>Listing:</strong> ${(0, email_text_1.escapeHtml)(review.listingTitle)}</p>
+            <p><strong>Rating:</strong> ${(0, email_text_1.escapeHtml)(review.rating)} out of 5</p>
+            <p><strong>Reviewer:</strong> ${(0, email_text_1.escapeHtml)(review.userName)}</p>
+            <p><strong>Title:</strong> ${(0, email_text_1.escapeHtml)(review.title)}</p>
+            <p><strong>Review:</strong> ${(0, email_text_1.escapeHtml)(review.body)}</p>
             <p>Please log in to the admin panel to approve or reject this review.</p>
           `,
             },
@@ -223,10 +224,10 @@ exports.onContactMessageCreate = (0, firestore_1.onDocumentCreated)({ document: 
     const message = snap.data();
     await sendNotificationEmail(admin_emails_json_1.default, `New Contact Message from ${message.name}: ${message.subject}`, `
         <p>You have received a new contact message.</p>
-        <p><strong>Name:</strong> ${message.name}</p>
-        <p><strong>Email:</strong> ${message.email}</p>
-        <p><strong>Subject:</strong> ${message.subject}</p>
-        <p><strong>Message:</strong> ${message.userMessage}</p>
+        <p><strong>Name:</strong> ${(0, email_text_1.visitorHtml)(message.name)}</p>
+        <p><strong>Email:</strong> ${(0, email_text_1.visitorHtml)(message.email)}</p>
+        <p><strong>Subject:</strong> ${(0, email_text_1.visitorHtml)(message.subject)}</p>
+        <p><strong>Message:</strong> ${(0, email_text_1.visitorHtml)(message.userMessage)}</p>
       `);
     logger.info(`Contact notification email queued for message ${event.params.messageId}.`);
 });

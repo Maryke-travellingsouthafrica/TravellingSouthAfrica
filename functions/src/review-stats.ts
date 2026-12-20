@@ -34,12 +34,3 @@ const sortedBreakdown = (breakdown: unknown) => {
   const counts = (breakdown ?? {}) as Record<string, number>;
   return { "1": counts["1"], "2": counts["2"], "3": counts["3"], "4": counts["4"], "5": counts["5"] };
 };
-
-// Review text is written by the public, so it must be escaped before going in an email.
-export const escapeHtml = (value: unknown) =>
-  String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");

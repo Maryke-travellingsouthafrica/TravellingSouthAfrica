@@ -3,7 +3,7 @@
 import { Translatable } from '@/components/translatable';
 import { towns } from '@/lib/data/towns';
 import { provinces } from '@/lib/data/provinces';
-import Image from 'next/image';
+import { ImageWithFallback } from '@/components/ui/image-with-fallback';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -130,18 +130,18 @@ export default function TownsClient() {
                     return (
                         <Link href={`/towns/${town.slug}`} key={town.slug}>
                             <Card className="group overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 h-full">
-                                {imageUrl && (
-                                    <div className="relative h-40 w-full">
-                                        <Image
-                                            src={imageUrl}
-                                            alt={altText}
-                                            fill
-                                            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                                            className="object-cover"
-                                            data-ai-hint={imageHint}
-                                        />
-                                    </div>
-                                )}
+                                {/* Fixed height + overflow-hidden so a missing or failed image
+                                    can't collapse the card or spill text over the content below. */}
+                                <div className="relative h-40 w-full flex-shrink-0 overflow-hidden bg-muted">
+                                    <ImageWithFallback
+                                        src={imageUrl}
+                                        alt={altText}
+                                        fill
+                                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                                        className="object-cover"
+                                        data-ai-hint={imageHint}
+                                    />
+                                </div>
                                 <CardContent className="p-4">
                                     {province && (
                                         <Badge variant="secondary" className="font-normal"><Translatable text={province.name} /></Badge>

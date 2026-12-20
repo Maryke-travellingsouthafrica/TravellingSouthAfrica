@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  async redirects() {
+    // Old duplicates of pages the site links to under /service-providers. statusCode
+    // rather than `permanent`, because `permanent: true` sends a 308, not a 301.
+    return [
+      { source: '/currency-converter', destination: '/service-providers/currency-converter', statusCode: 301 },
+      { source: '/tools/currency-converter', destination: '/service-providers/currency-converter', statusCode: 301 },
+      { source: '/tools/slang', destination: '/service-providers/slang', statusCode: 301 },
+    ];
+  },
   images: {
     // Images are served straight from their origin (Unsplash, Firebase Storage, the
     // Instagram/Facebook CDNs) instead of going through the Next.js image optimizer.

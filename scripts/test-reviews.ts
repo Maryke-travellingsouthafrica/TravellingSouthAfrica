@@ -24,9 +24,9 @@ import {
 } from '../src/lib/reviews';
 import {
   computeRatingStats as functionStats,
-  escapeHtml,
   ratingStatsMatch,
 } from '../functions/src/review-stats';
+import { escapeHtml, unlinkText, visitorHtml } from '../functions/src/email-text';
 
 const validReview = { rating: 4, title: 'Lovely stay', body: 'A really lovely place to stay for a weekend.' };
 
@@ -84,6 +84,26 @@ test('function: no reviews means no rating fields', () => {
 test('function: escapes review text for the admin email', () => {
   assert.equal(escapeHtml('<img src=x onerror="a">&\''), '&lt;img src=x onerror=&quot;a&quot;&gt;&amp;&#39;');
   assert.equal(escapeHtml(undefined), '');
+});
+
+test('function: web addresses in visitor text are not clickable', () => {
+  assert.equal(unlinkText('See https://www.evil.test/a?b=1 or evil.co.za.'), 'See https[:]//www[.]evil[.]test/a?b=1 or evil[.]co[.]za.');
+  assert.equal(unlinkText('(HTTP://Evil.COM)'), '(HTTP[:]//Evil[.]COM)');
+  assert.equal(unlinkText('zoë.com xn--abc.xn--p1ai'), 'zoë[.]com xn--abc[.]xn--p1ai');
+  assert.equal(unlinkText(undefined), '');
+});
+
+test('function: ordinary text and email addresses are left as written', () => {
+  for (const text of ["Hi, it's R1.50 at 10.30, e.g. Mon. Thanks...\n\nZoë", 'Mail a.b@example.co.za, or c@d.com.']) {
+    assert.equal(unlinkText(text), text);
+  }
+});
+
+test('function: a disguised link in visitor text becomes plain text', () => {
+  assert.equal(
+    visitorHtml('<a href="https://evil.test">Log in</a>'),
+    '&lt;a href=&quot;https[:]//evil[.]test&quot;&gt;Log in&lt;/a&gt;'
+  );
 });
 
 test('validate: a good review has no errors', () => {

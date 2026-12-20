@@ -110,16 +110,46 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // 8. Contact Messages - anyone can create, admin read only
+    // 8. Contact Messages - legacy, replaced by `mail`. Closed to new entries; admins keep the old ones.
     match /contactMessages/{messageId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if false;
       allow update, delete: if isAdmin();
     }
 
-    // 8b. Mail (Trigger Email extension) - anyone can create, admin read/manage
+    // 8b. Mail (Trigger Email extension) - every doc here is SENT as an email, so the only thing a
+    // visitor may create is the contact form's message to our own inbox. Cloud Functions queue their
+    // emails through the Admin SDK, which bypasses these rules.
+    // Fields mirror addContactMessage() in src/firebase/firestore/messages.ts; the size limits on
+    // name, email, subject and userMessage mirror the form in src/app/contact/page.tsx.
+    function isTextUpTo(value, maxLength) {
+      return value is string && value.size() >= 1 && value.size() <= maxLength;
+    }
+
+    function isContactFormEmail(data) {
+      return data.keys().hasOnly(['name', 'email', 'subject', 'userMessage', 'createdAt', 'to', 'replyTo', 'message'])
+        && data.to == ['maryke@travellingsouthafrica.co.za']
+        && isTextUpTo(data.name, 200)
+        && isTextUpTo(data.email, 254)
+        && data.email.matches('[^@\\s,;<>]+@[^@\\s,;<>]+')
+        && data.replyTo == data.email
+        && isTextUpTo(data.subject, 300)
+        && isTextUpTo(data.userMessage, 10000)
+        && data.createdAt == request.time
+        && data.message is map
+        && data.message.keys().hasOnly(['subject', 'text', 'html'])
+        && data.message.subject == 'New Contact Message: ' + data.subject
+        && isTextUpTo(data.message.text, 20000)
+        // Escaping can make a message up to six times longer. The pattern allows no tags but <p> and
+        // <strong>, so visitor text can't carry a disguised link even if it skips the form.
+        && (!('html' in data.message) || (
+          isTextUpTo(data.message.html, 70000)
+          && data.message.html.matches('([^<]|</?(p|strong)>)*')
+        ));
+    }
+
     match /mail/{mailId} {
-      allow create: if true;
+      allow create: if isContactFormEmail(request.resource.data);
       allow read, update, delete: if isAdmin();
     }
 
@@ -246,17 +276,50 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- LISTING SUBMISSIONS ----
+    // Ownership is always judged on the doc as stored: request.resource is whatever the caller sends.
+    function ownsStoredSubmission() {
+      return isSignedIn() && resource.data.submittedBy == request.auth.uid;
+    }
+
+    // Set by admins or approveListing, never by the submitter. `status` is handled separately,
+    // because the submitter does send it once, as 'pending'.
+    function adminOnlyFields() {
+      return ['approved', 'approvedAt', 'approvedBy', 'expiresAt', 'ratingAverage', 'ratingCount', 'ratingBreakdown'];
+    }
+
+    function createsOwnSubmission() {
+      return isSignedIn()
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && !request.resource.data.keys().hasAny(adminOnlyFields());
+    }
+
+    function updatesOwnSubmission() {
+      return ownsStoredSubmission()
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(adminOnlyFields().concat(['status', 'submittedBy']));
+    }
+
     match /accommodations_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
     match /restaurants_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
     match /service_providers_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
     match /attractions_submissions/{docId} {
-      allow read, write: if isAdmin() || (isSignedIn() && (resource.data.submittedBy == request.auth.uid || request.resource.data.submittedBy == request.auth.uid));
+      allow read, delete: if isAdmin() || ownsStoredSubmission();
+      allow create: if isAdmin() || createsOwnSubmission();
+      allow update: if isAdmin() || updatesOwnSubmission();
     }
   }
 }
