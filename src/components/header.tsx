@@ -28,6 +28,8 @@ const navLinks = [
   { href: '/accommodations', label: 'Accommodations' },
 ];
 
+const NAV_LINK = 'px-1.5 2xl:px-4';
+
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const scrolled = useScroll(50);
@@ -42,34 +44,35 @@ export function Header() {
       )}
     >
       <div className="container mx-auto px-4">
-        <div className="flex h-20 items-center justify-between">
+        <div className="flex h-24 items-center justify-between">
           <Link href="/" className="flex items-center flex-shrink-0" onClick={() => setIsOpen(false)}>
-            <Logo className="h-16 w-auto" priority />
+            <Logo className="h-20 w-auto" priority />
           </Link>
 
-          <nav className="hidden items-center space-x-1 lg:space-x-2 md:flex">
+          {/* Below xl the links don't fit beside the logo, so the menu button takes over. */}
+          <nav className="hidden min-w-0 flex-wrap items-center justify-center xl:flex 2xl:gap-x-2">
             {navLinks.map((link) => (
-              <Button key={link.href} variant="ghost" asChild>
+              <Button key={link.href} variant="ghost" className={NAV_LINK} asChild>
                 <Link href={link.href}>
                   <Translatable text={link.label} />
                 </Link>
               </Button>
             ))}
             {isAdminUser && (
-              <Button variant="ghost" asChild>
+              <Button variant="ghost" className={NAV_LINK} asChild>
                   <Link href="/admin"><Translatable text="Admin" /></Link>
               </Button>
             )}
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" className={NAV_LINK} asChild>
                 <Link href="/add-your-listing"><Translatable text="Add Your Listing" /></Link>
             </Button>
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" className={NAV_LINK} asChild>
                 <Link href="/service-providers"><Translatable text="Service Providers" /></Link>
             </Button>
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" className={NAV_LINK} asChild>
                 <Link href="/instagram"><Translatable text="Blog" /></Link>
             </Button>
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" className={NAV_LINK} asChild>
                 <Link href="/contact"><Translatable text="Contact" /></Link>
             </Button>
           </nav>
@@ -77,7 +80,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
             {isUserLoading ? (
-                <div className="h-8 w-20 bg-gray-200 rounded animate-pulse" />
+                <div className="h-8 w-8 md:w-20 bg-gray-200 rounded animate-pulse" />
             ) : user ? (
                 <UserNav />
             ) : (
@@ -91,18 +94,18 @@ export function Header() {
                 </div>
             )}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild className="md:hidden">
+              <SheetTrigger asChild className="xl:hidden">
                 <Button variant="ghost" size="icon">
                   <Menu />
                   <span className="sr-only">Open menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetContent side="right" className="w-[300px] overflow-y-auto sm:w-[400px]">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <div className="p-4">
                     <div className="mb-8 flex justify-between items-center">
                         <Link href="/" onClick={() => setIsOpen(false)}>
-                            <Logo className="h-16 w-auto" priority />
+                            <Logo className="h-20 w-auto" priority />
                         </Link>
                         <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
                             <X />

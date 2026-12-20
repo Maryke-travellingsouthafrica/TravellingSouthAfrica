@@ -55,7 +55,7 @@ export default function CurrencyConverterPage() {
 
   return (
     <section 
-        className="relative flex items-center justify-center min-h-[calc(100vh-80px)] py-16 bg-cover bg-center text-white" 
+        className="relative flex items-center justify-center min-h-[calc(100vh-96px)] py-16 bg-cover bg-center text-white" 
         style={{ backgroundImage: "url('https://i.ibb.co/xSfW78nr/foreign-exchange-1024x684.webp')" }}
     >
         <div className="absolute inset-0 bg-black/50" />

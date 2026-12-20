@@ -17,7 +17,7 @@ const navItems = [
   },
   {
     icon: Building,
-    title: '862 Towns',
+    title: '800+ Towns',
     description: 'Cities & villages',
     href: '/towns',
     color: 'text-blue-600',

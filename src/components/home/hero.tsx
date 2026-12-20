@@ -146,7 +146,7 @@ export function Hero() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8 }}
                   >
-                    <Logo className="w-64 md:w-80 drop-shadow-2xl" priority />
+                    <Logo className="mb-4 mt-9 w-[172px] md:mb-5 md:mt-11 md:w-[215px] drop-shadow-2xl" priority />
                   </motion.div>
 
                   {slide.isOriginal ? (

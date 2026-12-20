@@ -57,7 +57,7 @@ export default function SignupPage() {
     <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
       <Card className="mx-auto max-w-sm">
         <CardHeader className="text-center">
-            <Link href="/"><Logo className="mx-auto w-40" priority /></Link>
+            <Link href="/"><Logo className="mx-auto mb-3 mt-6 w-[108px]" priority /></Link>
             <CardTitle className="text-2xl"><Translatable text="Sign Up" /></CardTitle>
           <CardDescription>
             <Translatable text="Enter your information to create an account" />

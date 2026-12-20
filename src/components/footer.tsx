@@ -69,7 +69,7 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-1">
             <Link href="/">
-              <Logo className="w-48" />
+              <Logo className="mb-3 ml-8 mt-7 w-32" />
             </Link>
             <p className="mt-4 max-w-xs">
               <Translatable text="Your Free Comprehensive Guide to Travelling South Africa" />

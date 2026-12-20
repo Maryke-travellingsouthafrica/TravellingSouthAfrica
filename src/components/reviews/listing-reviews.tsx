@@ -304,7 +304,7 @@ export function ListingReviews({
   };
 
   return (
-    <Card id="reviews" className="scroll-mt-24 bg-white">
+    <Card id="reviews" className="scroll-mt-28 bg-white">
       <CardContent className="space-y-6 p-5 sm:p-8">
         <h2 className="text-2xl font-bold font-headline text-primary">
           <Translatable text="Reviews" />

@@ -88,15 +88,16 @@ export default {
             height: '0',
           },
         },
+        // The message is padded by the full bar width, so this takes it from the right edge to fully off the left.
         marquee: {
           '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
+          '100%': { transform: 'translateX(-100%)' },
         },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'marquee': 'marquee 40s linear infinite',
+        'marquee': 'marquee var(--marquee-duration, 90s) linear infinite',
       },
     },
   },

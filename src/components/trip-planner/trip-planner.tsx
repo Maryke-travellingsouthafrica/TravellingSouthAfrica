@@ -1676,7 +1676,7 @@ export function TripPlanner({ user }: { user: User }) {
       ) : (
         <SidebarProvider>
             <div className="flex min-h-[calc(100vh_-_350px)]">
-            <Sidebar collapsible="none" className="max-h-[calc(100vh_-_80px)] top-20 sticky">
+            <Sidebar collapsible="none" className="max-h-[calc(100vh_-_96px)] top-24 sticky">
                 <SidebarHeader>
                     <h2 className="text-xl font-bold font-headline px-2 pt-1">
                         <Translatable text="My Trips"/>
