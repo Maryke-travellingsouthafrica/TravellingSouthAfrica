@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
       { source: '/tools/slang', destination: '/service-providers/slang', statusCode: 301 },
       { source: '/directions', destination: '/service-providers/directions', statusCode: 301 },
       { source: '/tools/directions', destination: '/service-providers/directions', statusCode: 301 },
+      // Same category (Car Hire & Transport) as /service-providers/car-hire.
+      { source: '/service-providers/vehicles', destination: '/service-providers/car-hire', statusCode: 301 },
       // The blog used to live here.
       { source: '/instagram', destination: '/blog', statusCode: 301 },
     ];

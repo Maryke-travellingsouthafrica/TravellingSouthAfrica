@@ -31,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/service-providers/hotels',
     '/service-providers/restaurants',
     '/service-providers/travel-agents',
-    '/service-providers/vehicles',
     '/service-providers/technology',
     '/plan-your-trip',
     '/blog',
