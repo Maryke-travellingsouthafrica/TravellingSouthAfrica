@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, Firestore } from 'firebase/firestore';
+import { where, Firestore } from 'firebase/firestore';
+import { queryInChunks } from '@/lib/trip-selections';
 
 export interface AccommodationListing {
   id: string;
@@ -33,17 +34,10 @@ export function useAccommodationsForTowns(
     const fetchAccommodations = async () => {
       setIsLoading(true);
       try {
-        const accommodationsRef = collection(firestore, 'accommodations');
-        const q = query(
-          accommodationsRef,
-          where('approved', '==', true),
-          where('townSlug', 'in', townSlugs.slice(0, 10))
-        );
-        const snapshot = await getDocs(q);
-        const results = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as AccommodationListing[];
+        // 10 towns per query (Firestore's `in` limit), so every town in a long trip is covered.
+        const results = (await queryInChunks(
+          firestore, 'accommodations', 'townSlug', townSlugs, where('approved', '==', true)
+        )) as AccommodationListing[];
         setAccommodations(results);
       } catch (error) {
         console.error('Error fetching accommodations:', error);

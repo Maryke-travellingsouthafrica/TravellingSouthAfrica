@@ -6,7 +6,7 @@ import { useAccommodationsForTowns } from '@/firebase/firestore/use-accommodatio
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { User } from 'firebase/auth';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, deleteDoc, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, deleteDoc, where } from 'firebase/firestore';
 import { WithId } from '@/firebase/firestore/use-collection';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,7 +27,27 @@ import { sights } from '@/lib/data/sights';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 
-import { createTrip, updateTripItems, type TripTown, updateTripTowns } from '@/firebase/firestore/trips';
+import { createTrip, updateTripItems, type TripTown, updateTripTowns, removeTownsFromTrip } from '@/firebase/firestore/trips';
+import {
+  SELECTION_FIELDS,
+  describeSelections,
+  fetchSelectedItems,
+  isInTrip,
+  queryInChunks,
+  selectionsToRemove,
+  type SelectedItems,
+  type SelectionField,
+} from '@/lib/trip-selections';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { AccessibleDialogContent } from "@/components/ui/AccessibleDialogContent";
 import { Dialog, DialogHeader } from '@/components/ui/dialog';
 import {
@@ -433,23 +453,15 @@ function AccommodationCard({
   selectedTrip,
   firestore,
   onSave,
-  onAccommodationsLoaded,
   toast,
 }: {
   selectedTrip: any;
   firestore: any;
   onSave: (ids: string[]) => void;
-  onAccommodationsLoaded: (accommodations: any[]) => void;
   toast: any;
 }) {
   const townSlugs = selectedTrip?.towns?.map((t: any) => t.slug) || [];
   const { accommodations, isLoading } = useAccommodationsForTowns(firestore, townSlugs);
- 
-  useEffect(() => {
-    if (accommodations) {
-      onAccommodationsLoaded(accommodations);
-    }
-  }, [accommodations, onAccommodationsLoaded]);
  
   const [selectedIds, setSelectedIds] = React.useState<string[]>(
     selectedTrip?.accommodationIds || []
@@ -785,18 +797,14 @@ function AvailableSights({
       setIsLoading(true);
       try {
         // Fetch from Firestore 'attractions'
-        const attractionsRef = collection(firestore, 'attractions');
-        const q = query(
-          attractionsRef,
-          where('approved', '==', true),
-          where('townSlug', 'in', townSlugs.slice(0, 10))
+        // 10 towns per query (Firestore's `in` limit), so every town in a long trip is covered.
+        const attractionDocs = await queryInChunks(
+          firestore, 'attractions', 'townSlug', townSlugs, where('approved', '==', true)
         );
-        const snapshot = await getDocs(q);
-        const firestoreSights = snapshot.docs.map(doc => {
-          const data = doc.data();
+        const firestoreSights = attractionDocs.map(data => {
           return {
-            id: doc.id,
-            slug: doc.id,
+            id: data.id,
+            slug: data.id,
             name: data.name,
             category: data.category,
             townSlug: data.townSlug,
@@ -1010,7 +1018,6 @@ export function TripPlanner({ user }: { user: User }) {
   
   const [dialogState, setDialogState] = useState<DialogState>({ isOpen: false, type: null });
 
-  const [tripAccommodations, setTripAccommodations] = useState<any[]>([]);
   const [editingNotes, setEditingNotes] = useState<Record<string, string>>({});
 
   const tripIdFromQuery = searchParams.get('tripId');
@@ -1040,6 +1047,41 @@ export function TripPlanner({ user }: { user: User }) {
     }
   }, [tripIdFromQuery, trips, tripsLoading, handleMinimizeTrip]);
   
+
+  // Every selected item with the town(s) it belongs to, so items whose town has left the
+  // trip (trips saved before towns took their selections with them) are never shown.
+  const [selectedItems, setSelectedItems] = useState<{ tripId: string; items: SelectedItems } | null>(null);
+  const selectionKey = selectedTrip
+    ? JSON.stringify([selectedTrip.id, ...SELECTION_FIELDS.map((f) => selectedTrip[f] ?? [])])
+    : '';
+  useEffect(() => {
+    if (!selectedTrip) {
+      setSelectedItems(null);
+      return;
+    }
+    let cancelled = false;
+    fetchSelectedItems(firestore, selectedTrip)
+      .then((items) => { if (!cancelled) setSelectedItems({ tripId: selectedTrip.id, items }); })
+      .catch((error) => console.error('Error loading trip selections:', error));
+    return () => { cancelled = true; };
+    // selectionKey covers the trip id and its selections; towns don't change what's loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firestore, selectionKey]);
+
+  // The trip as the page shows it: selections whose town is no longer in the trip are left
+  // out. Nothing is written; an id not loaded yet (just added) is kept.
+  const visibleTrip = useMemo(() => {
+    if (!selectedTrip || selectedItems?.tripId !== selectedTrip.id) return selectedTrip;
+    const tripTownSlugs = new Set((selectedTrip.towns ?? []).map((t) => t.slug));
+    const next: WithId<Trip> = { ...selectedTrip };
+    for (const field of SELECTION_FIELDS) {
+      const hidden = new Set(
+        selectedItems.items[field].filter((item) => !isInTrip(item, tripTownSlugs)).map((item) => item.id)
+      );
+      if (hidden.size > 0) next[field] = (selectedTrip[field] ?? []).filter((id) => !hidden.has(id));
+    }
+    return next;
+  }, [selectedTrip, selectedItems]);
 
   const handleSelectTrip = (trip: WithId<Trip>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -1088,13 +1130,92 @@ export function TripPlanner({ user }: { user: User }) {
     const newTowns: TripTown[] = selectedSlugs.map(slug => {
         return currentTowns.find(t => t.slug === slug) || { slug, notes: '' };
     });
-    
+    const removedSlugs = currentTowns.map(t => t.slug).filter(slug => !selectedSlugs.includes(slug));
+
+    // Unticking a town removes it the same way as its delete button: with its selections,
+    // after a confirmation.
+    if (removedSlugs.length > 0) {
+      // If the removal is cancelled, towns ticked in the same save are still added.
+      const addedTowns = newTowns.filter(t => !currentTowns.some(c => c.slug === t.slug));
+      requestTownRemoval(removedSlugs, newTowns, addedTowns.length ? [...currentTowns, ...addedTowns] : undefined);
+      return;
+    }
+
     updateTripTowns(firestore, user.uid, selectedTrip.id, newTowns);
     
     toast({
         title: "Itinerary Updated!",
         description: `Towns in "${selectedTrip.name}" have been updated.`,
     });
+  };
+
+  // ---- Removing towns ------------------------------------------------------------------
+  // A town leaves the trip together with every accommodation, service provider and sight
+  // selected in it (see TRIP_SELECTIONS), in one update, after the user confirms.
+  const [pendingRemoval, setPendingRemoval] = useState<{
+    tripId: string;
+    removedSlugs: string[];
+    remainingTowns: TripTown[];
+    removals: Record<SelectionField, string[]>;
+    /** Saved if the user cancels: the trip's towns plus any added in the same save. */
+    townsIfCancelled?: TripTown[];
+  } | null>(null);
+  const [isRemovingTowns, setIsRemovingTowns] = useState(false);
+
+  const townNames = (slugs: string[]) => {
+    const names = slugs.map(slug => towns.find(t => t.slug === slug)?.name ?? slug);
+    return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  };
+
+  const requestTownRemoval = async (removedSlugs: string[], remainingTowns: TripTown[], townsIfCancelled?: TripTown[]) => {
+    if (!selectedTrip) return;
+    try {
+      // Read fresh, so the confirmation counts exactly what the update will remove.
+      const items = await fetchSelectedItems(firestore, selectedTrip);
+      const toRemove = selectionsToRemove(items, removedSlugs, remainingTowns.map(t => t.slug));
+      const removals = Object.fromEntries(
+        SELECTION_FIELDS.map(field => [field, toRemove[field].map(item => item.id)])
+      ) as Record<SelectionField, string[]>;
+      setPendingRemoval({ tripId: selectedTrip.id, removedSlugs, remainingTowns, removals, townsIfCancelled });
+    } catch (error) {
+      console.error('Error loading trip selections:', error);
+      toast({ variant: 'destructive', title: 'Could not remove town', description: 'Please try again.' });
+    }
+  };
+
+  const pendingCount = pendingRemoval
+    ? SELECTION_FIELDS.reduce((n, field) => n + pendingRemoval.removals[field].length, 0)
+    : 0;
+
+  const cancelTownRemoval = () => {
+    if (pendingRemoval?.townsIfCancelled) {
+      updateTripTowns(firestore, user.uid, pendingRemoval.tripId, pendingRemoval.townsIfCancelled);
+      toast({ title: "Itinerary Updated!", description: "The new towns were added. Nothing was removed." });
+    }
+    setPendingRemoval(null);
+  };
+
+  const confirmTownRemoval = async () => {
+    if (!pendingRemoval) return;
+    const { tripId, removedSlugs, remainingTowns, removals } = pendingRemoval;
+    setIsRemovingTowns(true);
+    try {
+      await removeTownsFromTrip(firestore, user.uid, tripId, remainingTowns, removals);
+      const detail = describeSelections(
+        Object.fromEntries(SELECTION_FIELDS.map(field => [field, removals[field].length]))
+      );
+      toast({
+        title: `${townNames(removedSlugs)} removed`,
+        description: detail
+          ? `Also removed ${pendingCount} selected ${pendingCount === 1 ? 'item' : 'items'}: ${detail}.`
+          : 'Removed from your itinerary.',
+      });
+    } catch {
+      toast({ variant: 'destructive', title: 'Could not remove town', description: 'Please try again.' });
+    } finally {
+      setIsRemovingTowns(false);
+      setPendingRemoval(null);
+    }
   };
 
 
@@ -1147,37 +1268,23 @@ export function TripPlanner({ user }: { user: User }) {
         return;
     }
 
-    let serviceProvidersData: any[] = [];
-    if (selectedTrip.serviceProviderIds && selectedTrip.serviceProviderIds.length > 0) {
-        const providersRef = collection(firestore, 'service_providers');
-        const q = query(providersRef, where('__name__', 'in', selectedTrip.serviceProviderIds.slice(0, 10)));
-        const snapshot = await getDocs(q);
-        serviceProvidersData = snapshot.docs.map(d => ({id: d.id, ...d.data()}));
+    // Everything selected (static sights from code, the rest read 10 ids at a time), keeping
+    // only items in a town that is still in the trip: a removed town never reaches the PDF,
+    // even on trips saved before removing a town also removed its selections.
+    let selected: SelectedItems;
+    try {
+        selected = await fetchSelectedItems(firestore, selectedTrip);
+    } catch (error) {
+        console.error('Error loading trip selections:', error);
+        toast({ variant: 'destructive', title: 'Download Failed', description: 'Could not load your trip. Please try again.' });
+        return;
     }
-
-    // Sights added from the trip planner can come from either the static sights
-    // data (slug id) or the Firestore `attractions` collection (doc id) — the
-    // same two sources AvailableSights merges when listing them for selection.
-    let sightsData: any[] = [];
-    if (selectedTrip.sightIds && selectedTrip.sightIds.length > 0) {
-        const staticSightMatches = selectedTrip.sightIds
-            .map(sightId => sights.find(s => s.slug === sightId))
-            .filter((s): s is typeof sights[number] => Boolean(s));
-
-        const unmatchedSightIds = selectedTrip.sightIds.filter(
-            sightId => !sights.some(s => s.slug === sightId)
-        );
-
-        let firestoreSightMatches: any[] = [];
-        if (unmatchedSightIds.length > 0) {
-            const attractionsRef = collection(firestore, 'attractions');
-            const q = query(attractionsRef, where('__name__', 'in', unmatchedSightIds.slice(0, 10)));
-            const snapshot = await getDocs(q);
-            firestoreSightMatches = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        }
-
-        sightsData = [...staticSightMatches, ...firestoreSightMatches];
-    }
+    const tripTownSlugs = new Set((selectedTrip.towns ?? []).map(t => t.slug));
+    const inTrip = (field: SelectionField) =>
+        selected[field].filter(item => isInTrip(item, tripTownSlugs)).map(item => item.data);
+    const sightsData: any[] = inTrip('sightIds');
+    const accommodationsData: any[] = inTrip('accommodationIds');
+    const serviceProvidersData: any[] = inTrip('serviceProviderIds');
 
     const doc = new jsPDF();
     const pageHeight = doc.internal.pageSize.height;
@@ -1292,7 +1399,7 @@ export function TripPlanner({ user }: { user: User }) {
     }
 
     // Accommodation
-    if (selectedTrip.accommodationIds && selectedTrip.accommodationIds.length > 0) {
+    if (accommodationsData.length > 0) {
         cursorY += 5;
         if (cursorY > pageHeight - 40) {
             doc.addPage();
@@ -1307,23 +1414,20 @@ export function TripPlanner({ user }: { user: User }) {
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
 
-        selectedTrip.accommodationIds.forEach((accommodationId: string) => {
-            const accommodation = tripAccommodations.find(a => a.id === accommodationId);
-            if (accommodation) {
-                if (cursorY > pageHeight - 20) {
-                    doc.addPage();
-                    cursorY = margin;
-                }
-                doc.text(`- ${accommodation.name} (${accommodation.category || 'N/A'}) - ${accommodation.townSlug?.replace(/-/g, ' ')}`, margin + 5, cursorY);
+        accommodationsData.forEach((accommodation) => {
+            if (cursorY > pageHeight - 20) {
+                doc.addPage();
+                cursorY = margin;
+            }
+            doc.text(`- ${accommodation.name} (${accommodation.category || 'N/A'}) - ${accommodation.townSlug?.replace(/-/g, ' ')}`, margin + 5, cursorY);
+            cursorY += 5;
+            if (accommodation.contactPhone) {
+                doc.text(`  Phone: ${accommodation.contactPhone}`, margin + 10, cursorY);
                 cursorY += 5;
-                if (accommodation.contactPhone) {
-                    doc.text(`  Phone: ${accommodation.contactPhone}`, margin + 10, cursorY);
-                    cursorY += 5;
-                }
-                if (accommodation.websiteUrl) {
-                    doc.text(`  Website: ${accommodation.websiteUrl}`, margin + 10, cursorY);
-                    cursorY += 5;
-                }
+            }
+            if (accommodation.websiteUrl) {
+                doc.text(`  Website: ${accommodation.websiteUrl}`, margin + 10, cursorY);
+                cursorY += 5;
             }
         });
     }
@@ -1394,11 +1498,7 @@ export function TripPlanner({ user }: { user: User }) {
     if (!selectedTrip || !selectedTrip.towns) return;
 
     const newTowns = selectedTrip.towns.filter(t => t.slug !== townSlug);
-    updateTripTowns(firestore, user.uid, selectedTrip.id, newTowns);
-    toast({
-        title: "Town Removed",
-        description: `${towns.find(t => t.slug === townSlug)?.name} has been removed from your itinerary.`
-    });
+    requestTownRemoval([townSlug], newTowns);
   }
 
   const handleReorderTown = (index: number, direction: 'up' | 'down') => {
@@ -1596,21 +1696,20 @@ export function TripPlanner({ user }: { user: User }) {
                 </Card>
 
                 <AvailableSights
-                    selectedTrip={selectedTrip}
+                    selectedTrip={visibleTrip}
                     firestore={firestore}
                     onSave={(ids) => handleItemsSave('sightIds', ids)}
                     toast={toast}
                 />
                 
                 <AccommodationCard
-                    selectedTrip={selectedTrip}
+                    selectedTrip={visibleTrip}
                     firestore={firestore}
                     onSave={(ids) => handleItemsSave('accommodationIds', ids)}
-                    onAccommodationsLoaded={setTripAccommodations}
                     toast={toast}
                 />
                 <AvailableServiceProviders
-                  selectedTrip={selectedTrip}
+                  selectedTrip={visibleTrip}
                   firestore={firestore}
                   onSave={(ids) => handleItemsSave('serviceProviderIds', ids)}
                 />
@@ -1729,6 +1828,33 @@ export function TripPlanner({ user }: { user: User }) {
             </div>
         </SidebarProvider>
       )}
+
+      <AlertDialog open={!!pendingRemoval} onOpenChange={(open) => { if (!open && !isRemovingTowns) cancelTownRemoval(); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pendingRemoval && (pendingCount > 0
+                ? `Remove ${townNames(pendingRemoval.removedSlugs)} and ${pendingRemoval.removedSlugs.length === 1 ? 'its' : 'their'} ${pendingCount} selected ${pendingCount === 1 ? 'item' : 'items'}?`
+                : `Remove ${townNames(pendingRemoval.removedSlugs)} from this trip?`)}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingRemoval && (pendingCount > 0
+                ? `This also takes ${describeSelections(Object.fromEntries(SELECTION_FIELDS.map(f => [f, pendingRemoval.removals[f].length])))} off your trip and out of your itinerary. Your other towns and selections stay as they are.`
+                : 'Your other towns and selections stay as they are.')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isRemovingTowns}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isRemovingTowns}
+              onClick={(e) => { e.preventDefault(); confirmTownRemoval(); }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isRemovingTowns ? 'Removing...' : 'Remove'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {currentDialogData && dialogState.type === 'town' && (
             <AddToTripDialog 

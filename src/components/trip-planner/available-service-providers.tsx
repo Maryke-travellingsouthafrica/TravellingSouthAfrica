@@ -3,13 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { getListingPath } from '@/lib/listing-links';
-import {
-  collection,
-  query,
-  where,
-  getDocs,
-  Firestore,
-} from 'firebase/firestore';
+import { where, Firestore } from 'firebase/firestore';
+import { queryInChunks } from '@/lib/trip-selections';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Briefcase, MapPin, Phone, Mail, Globe, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -294,17 +289,10 @@ export function AvailableServiceProviders({
     const fetchProviders = async () => {
       setIsLoading(true);
       try {
-        const providersRef = collection(firestore, 'service_providers');
-        const q = query(
-          providersRef,
-          where('approved', '==', true),
-          where('townSlug', 'in', townSlugs.slice(0, 10))
-        );
-        const snapshot = await getDocs(q);
-        const results = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as ServiceProvider[];
+        // 10 towns per query (Firestore's `in` limit), so every town in a long trip is covered.
+        const results = (await queryInChunks(
+          firestore, 'service_providers', 'townSlug', townSlugs, where('approved', '==', true)
+        )) as ServiceProvider[];
         setAvailableProviders(results);
       } catch (error) {
         console.error('Error fetching service providers:', error);
