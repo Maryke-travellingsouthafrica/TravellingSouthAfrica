@@ -194,6 +194,11 @@ const CarouselItem = React.forwardRef<
 })
 CarouselItem.displayName = "CarouselItem"
 
+// The arrows sit 3rem outside the carousel where there is room. On narrower margins they move
+// in, staying clear of the screen edge, so they never make the page scroll sideways.
+const SIDE_OFFSET_LEFT = "left-[max(-3rem,calc((100%-100vw)/2+1rem))]"
+const SIDE_OFFSET_RIGHT = "right-[max(-3rem,calc((100%-100vw)/2+1rem))]"
+
 const CarouselPrevious = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<typeof Button>
@@ -208,7 +213,7 @@ const CarouselPrevious = React.forwardRef<
       className={cn(
         "absolute  h-8 w-8 rounded-full",
         orientation === "horizontal"
-          ? "-left-12 top-1/2 -translate-y-1/2"
+          ? `${SIDE_OFFSET_LEFT} top-1/2 -translate-y-1/2`
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
@@ -237,7 +242,7 @@ const CarouselNext = React.forwardRef<
       className={cn(
         "absolute h-8 w-8 rounded-full",
         orientation === "horizontal"
-          ? "-right-12 top-1/2 -translate-y-1/2"
+          ? `${SIDE_OFFSET_RIGHT} top-1/2 -translate-y-1/2`
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       )}
