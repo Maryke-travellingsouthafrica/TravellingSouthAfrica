@@ -249,7 +249,7 @@ export default async function EventDetailPage(props: { params: Promise<{ slug: s
             <h2 className="font-headline text-3xl font-bold mb-4">
               <Translatable text={`About ${event.title}`} />
             </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed whitespace-pre-line">
+            <p className="text-lg text-muted-foreground leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
               {/* Descriptions are plain admin-typed text, so any bare URL in the
                   body is linkified on render rather than at entry. */}
               <LinkifiedText text={event.description} />
