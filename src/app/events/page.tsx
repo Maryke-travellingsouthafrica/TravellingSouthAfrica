@@ -1,33 +1,22 @@
 import { PageBanner } from '@/components/page-banner';
 import { BANNERS } from '@/lib/banners';
-import Link from 'next/link';
 import { Translatable } from '@/components/translatable';
-import { ImageWithFallback } from '@/components/ui/image-with-fallback';
 import { Card } from '@/components/ui/card';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import type { Metadata } from 'next';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, collection, query, where, orderBy, getDocs, Timestamp } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 import { towns } from '@/lib/data/towns';
-import { formatEventDateRange, getEventStart, type TimestampLike } from '@/lib/events';
-import { getListingPath, getListingUrl } from '@/lib/listing-links';
-import { ShareButton } from '@/components/listings/share-button';
+import { getEventStart } from '@/lib/events';
+import { EventCard, type EventCardData } from '@/components/events/event-card';
 import { SITE_URL, pageMetadata } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 const siteUrl = SITE_URL;
 
-interface EventItem {
-  id: string;
-  title: string;
-  description: string;
-  startDate: TimestampLike;
-  endDate: TimestampLike;
-  townSlug?: string;
-  imageUrl?: string;
-}
+type EventItem = EventCardData;
 
 export const metadata: Metadata = pageMetadata({
   title: 'Events in South Africa',
@@ -101,52 +90,13 @@ export default async function EventsPage() {
         <div className="container mx-auto px-4">
           {events.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-              {events.map((event) => {
-                const formattedDate = formatEventDateRange(event);
-                const townName = event.townSlug ? townNameMap.get(event.townSlug) || event.townSlug : null;
-
-                return (
-                  <Link href={getListingPath('event', { id: event.id, title: event.title })} key={event.id}>
-                    <Card className="group overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 h-full">
-                      <div className="relative h-64 w-full overflow-hidden bg-muted">
-                        <ImageWithFallback
-                          src={event.imageUrl}
-                          alt={event.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                        <ShareButton
-                          iconOnly
-                          url={getListingUrl('event', { id: event.id, title: event.title })}
-                          title={event.title}
-                          text={`${event.title} on Travelling South Africa`}
-                          className="absolute top-2 right-2 z-10 h-9 w-9 rounded-full bg-white/90 hover:bg-white shadow"
-                        />
-                        <div className="absolute bottom-0 left-0 w-full p-4 text-white">
-                          <h2 className="font-headline text-xl font-bold"><Translatable text={event.title} /></h2>
-                          {formattedDate && (
-                            <p className="flex items-center mt-1 text-sm">
-                              <CalendarDays className="w-4 h-4 mr-1" />
-                              {formattedDate}
-                            </p>
-                          )}
-                          {townName && (
-                            <p className="flex items-center mt-1 text-sm">
-                              <MapPin className="w-4 h-4 mr-1" />
-                              <Translatable text={townName} />
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="p-4">
-                        <p className="text-sm text-muted-foreground line-clamp-3">{event.description}</p>
-                      </div>
-                    </Card>
-                  </Link>
-                );
-              })}
+              {events.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  townName={event.townSlug ? townNameMap.get(event.townSlug) || event.townSlug : null}
+                />
+              ))}
             </div>
           ) : (
             <div className="text-center py-16 max-w-lg mx-auto">

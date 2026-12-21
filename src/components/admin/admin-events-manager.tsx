@@ -339,6 +339,10 @@ export function AdminEventsManager() {
                     </Command>
                   </PopoverContent>
                 </Popover>
+                <p className="text-sm text-muted-foreground">
+                  Events only appear on a town page (Events tab) when a town is chosen here. Without one,
+                  they are listed on the Events page only.
+                </p>
               </div>
 
               {/* Description */}
