@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       { source: '/currency-converter', destination: '/service-providers/currency-converter', statusCode: 301 },
       { source: '/tools/currency-converter', destination: '/service-providers/currency-converter', statusCode: 301 },
       { source: '/tools/slang', destination: '/service-providers/slang', statusCode: 301 },
+      { source: '/directions', destination: '/service-providers/directions', statusCode: 301 },
+      { source: '/tools/directions', destination: '/service-providers/directions', statusCode: 301 },
       // The blog used to live here.
       { source: '/instagram', destination: '/blog', statusCode: 301 },
     ];

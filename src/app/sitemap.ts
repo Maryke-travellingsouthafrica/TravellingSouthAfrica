@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/events',
     '/business-listing-terms',
     '/service-providers/currency-converter',
-    '/tools/directions',
+    '/service-providers/directions',
     '/service-providers/slang',
     '/add-your-listing',
     '/contact',
