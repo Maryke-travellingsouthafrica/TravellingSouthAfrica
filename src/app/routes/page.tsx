@@ -7,17 +7,16 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Map } from 'lucide-react';
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageMetadata } from '@/lib/site';
 
 const siteUrl = SITE_URL;
 
-export const metadata: Metadata = {
-  title: 'South African Routes | Scenic Drives | Travel SA',
-  description: 'Discover iconic road trips with Travelling South Africa (Travel SA). Your guide to scenic drives like the Garden Route and Panorama Route.',
-  alternates: {
-    canonical: '/routes',
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Scenic Routes',
+  description:
+    'Discover South Africa\'s great road trips, including the Garden Route and the Panorama Route, and the sights along the way.',
+  path: '/routes',
+});
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',

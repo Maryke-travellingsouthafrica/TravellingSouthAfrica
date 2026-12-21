@@ -7,17 +7,16 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageMetadata } from '@/lib/site';
 
 const siteUrl = SITE_URL;
 
-export const metadata: Metadata = {
-  title: 'Provinces of South Africa | Travel SA Guide | TravellingSA',
-  description: 'Explore all 9 provinces of South Africa with Travelling South Africa (Travel SA). Your free guide to the Western Cape, Gauteng, KZN, and more for your trip.',
-  alternates: {
-    canonical: '/provinces',
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Provinces of South Africa',
+  description:
+    'Explore all nine provinces of South Africa, from the Western Cape to Limpopo, and find the towns, sights and routes in each.',
+  path: '/provinces',
+});
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',

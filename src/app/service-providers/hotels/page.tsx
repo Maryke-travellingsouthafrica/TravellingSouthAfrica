@@ -1,10 +1,15 @@
 export const dynamic = 'force-dynamic';
 import { ServiceProviderListings } from '@/components/service-providers/service-provider-listings';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 
-export const metadata: Metadata = { alternates: canonical('/service-providers/hotels') };
+export const metadata: Metadata = pageMetadata({
+  title: 'Night Life',
+  description:
+    'Discover bars, clubs and entertainment venues across South Africa for a night out on your travels.',
+  path: '/service-providers/hotels',
+});
 
 export default function HotelsPage() {
   return (

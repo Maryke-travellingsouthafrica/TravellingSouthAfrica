@@ -11,7 +11,7 @@ import { towns } from '@/lib/data/towns';
 import { formatEventDateRange, getEventStart, type TimestampLike } from '@/lib/events';
 import { getListingPath, getListingUrl } from '@/lib/listing-links';
 import { ShareButton } from '@/components/listings/share-button';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageMetadata } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,13 +27,12 @@ interface EventItem {
   imageUrl?: string;
 }
 
-export const metadata: Metadata = {
-  title: 'Upcoming Events in South Africa | Travel SA | TravellingSA',
-  description: "See what's coming up around South Africa with Travelling South Africa (Travel SA) — festivals, markets, and local happenings.",
-  alternates: {
-    canonical: '/events',
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Events in South Africa',
+  description:
+    'See what\'s on around South Africa: festivals, markets and local events to fit into your trip.',
+  path: '/events',
+});
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',

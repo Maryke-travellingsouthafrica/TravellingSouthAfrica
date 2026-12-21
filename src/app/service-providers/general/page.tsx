@@ -1,10 +1,15 @@
 export const dynamic = 'force-dynamic';
 import { ServiceProviderListings } from '@/components/service-providers/service-provider-listings';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 
-export const metadata: Metadata = { alternates: canonical('/service-providers/general') };
+export const metadata: Metadata = pageMetadata({
+  title: 'Spa & Wellness',
+  description:
+    'Discover spas, wellness retreats and places to relax and unwind across South Africa.',
+  path: '/service-providers/general',
+});
 
 export default function GeneralPage() {
   return (

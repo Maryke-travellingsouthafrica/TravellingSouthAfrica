@@ -12,7 +12,7 @@ import { firebaseConfig } from '@/firebase/config';
 import { AccommodationGrid } from '@/components/accommodations/accommodation-grid';
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
  
 // Initialize Firebase for server-side fetching
 function getFirebaseApp() {
@@ -58,9 +58,18 @@ export async function generateMetadata(props: { searchParams?: Promise<{ town?: 
   const townSlug = (await props.searchParams)?.town;
   const town = townSlug ? towns.find((t) => t.slug === townSlug) : null;
   if (!town || (await getAccommodations(town.slug)).length === 0) {
-    return { alternates: canonical('/accommodations') };
+    return pageMetadata({
+      title: 'Accommodation',
+      description:
+        "Find places to stay across South Africa, from B&Bs and self-catering to lodges and hotels. Search by town to see what's listed where you're going.",
+      path: '/accommodations',
+    });
   }
-  return { alternates: canonical(`/accommodations?town=${encodeURIComponent(town.slug)}`) };
+  return pageMetadata({
+    title: `Accommodation in ${town.name}`,
+    description: `Places to stay in ${town.name}: browse the B&Bs, self-catering, lodges and hotels listed on Travelling South Africa.`,
+    path: `/accommodations?town=${encodeURIComponent(town.slug)}`,
+  });
 }
  
 export default async function AccommodationsPage(props: { searchParams?: Promise<{ town?: string }> }) {

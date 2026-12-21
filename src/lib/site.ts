@@ -24,3 +24,11 @@ export const defaultOpenGraph: Metadata['openGraph'] = {
 export function canonical(path: string): Metadata['alternates'] {
   return { canonical: path };
 }
+
+/**
+ * Title, description and canonical for a page. The root layout's title template turns
+ * `title` into "{title} | Travelling South Africa".
+ */
+export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
+  return { title, description, alternates: canonical(path) };
+}

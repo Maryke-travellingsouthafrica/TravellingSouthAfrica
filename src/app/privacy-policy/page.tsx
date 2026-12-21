@@ -1,9 +1,14 @@
 import { Translatable } from '@/components/translatable';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 
-export const metadata: Metadata = { alternates: canonical('/privacy-policy') };
+export const metadata: Metadata = pageMetadata({
+  title: 'Privacy Policy',
+  description:
+    'How Travelling South Africa collects, uses and protects your personal information when you use our website.',
+  path: '/privacy-policy',
+});
 
 export default function PrivacyPolicyPage() {
   return (

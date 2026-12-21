@@ -5,7 +5,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +30,12 @@ async function getApprovedServiceProviders() {
 }
 
 
-export const metadata: Metadata = { alternates: canonical('/service-providers') };
+export const metadata: Metadata = pageMetadata({
+  title: 'Service Providers',
+  description:
+    'Find restaurants, car hire, tour operators, nightlife, spas and shops across South Africa, plus handy tools for planning your trip.',
+  path: '/service-providers',
+});
 
 export default async function ServiceProvidersPage() {
   const serviceProviders = await getApprovedServiceProviders();

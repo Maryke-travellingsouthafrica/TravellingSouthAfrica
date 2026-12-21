@@ -13,7 +13,7 @@ import { firebaseConfig } from "@/firebase/config";
 import { towns } from '@/lib/data/towns';
 import { RatingBadge } from '@/components/reviews/rating-stars';
 import type { ListingRatingFields } from '@/lib/reviews';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageMetadata } from '@/lib/site';
 
 function slugify(name: string) {
   if (!name) return '';
@@ -43,13 +43,12 @@ interface Attraction extends ListingRatingFields {
 }
 
 
-export const metadata: Metadata = {
-  title: 'Top Sights in South Africa | Travel SA | TravellingSA',
-  description: 'Explore the must-see sights and attractions in South Africa with Travelling South Africa (Travel SA). Your guide to Table Mountain, Kruger Park, and more.',
-  alternates: {
-    canonical: '/sights',
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Sights in South Africa',
+  description:
+    'Explore South Africa\'s must-see sights, from Table Mountain to the Kruger National Park, and plan your visit.',
+  path: '/sights',
+});
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',

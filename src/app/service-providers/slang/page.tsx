@@ -7,17 +7,16 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageMetadata } from '@/lib/site';
 
 const siteUrl = SITE_URL;
 
-export const metadata: Metadata = {
-  title: 'South African Slang Guide | Travel SA Lingo | TravellingSA',
-  description: 'Learn local lingo for your trip to South Africa with the TravellingSA slang guide. Understand "braai", "howzit", and more to travel SA like a local.',
-  alternates: {
-    canonical: '/service-providers/slang',
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'South African Slang Guide',
+  description:
+    'Learn the local lingo before you go: what South Africans mean by braai, howzit, just now, robot and more.',
+  path: '/service-providers/slang',
+});
 
 const slangData = [
   { term: 'Bag', definition: 'Refers to kissing someone or hooking up with them. Can be used as Did you bag? or Did you get baggings? meaning Didyoukissormake-out with someone?.' },

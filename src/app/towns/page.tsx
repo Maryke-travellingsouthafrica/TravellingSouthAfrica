@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import TownsClient from './TownsPageClient';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, pageMetadata } from '@/lib/site';
 
 const siteUrl = SITE_URL;
 
@@ -14,13 +14,12 @@ const breadcrumbSchema = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: 'South African Towns & Cities | Travel SA | TravellingSA',
-  description: 'Search and discover over 800 towns and cities with Travelling South Africa (Travel SA). Your guide to finding your next destination in South Africa.',
-  alternates: {
-    canonical: `${siteUrl}/towns`,
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Towns & Cities',
+  description:
+    'Search more than 800 South African towns and cities and find things to see, places to stay and sights nearby.',
+  path: '/towns',
+});
 
 export default function TownsPage() {
   return (

@@ -1,10 +1,15 @@
 export const dynamic = 'force-dynamic';
 import { ServiceProviderListings } from '@/components/service-providers/service-provider-listings';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 
-export const metadata: Metadata = { alternates: canonical('/service-providers/travel-agents') };
+export const metadata: Metadata = pageMetadata({
+  title: 'Travel Agents & Tour Operators',
+  description:
+    'Connect with travel agents and tour operators who can help you plan and book your South African trip.',
+  path: '/service-providers/travel-agents',
+});
 
 export default function TravelAgentsPage() {
   return (

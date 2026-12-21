@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from 'react';
 import { useUser } from '@/firebase';
 import { ListingFormTabs } from '@/components/add-listing/listing-form-tabs';
 import Link from 'next/link';
@@ -12,10 +11,6 @@ import { Button } from '@/components/ui/button';
 
 export default function AddYourListingPage() {
   const { user, isUserLoading } = useUser();
-
-  useEffect(() => {
-    document.title = 'Add Your Listing – Travelling South Africa';
-  }, []);
 
   if (isUserLoading) {
     return (

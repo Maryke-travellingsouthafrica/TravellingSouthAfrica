@@ -1,9 +1,14 @@
 import { Translatable } from '@/components/translatable';
 import type { Metadata } from 'next';
-import { canonical } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 
-export const metadata: Metadata = { alternates: canonical('/business-listing-terms') };
+export const metadata: Metadata = pageMetadata({
+  title: 'Business Listing Terms',
+  description:
+    'The terms and conditions that apply when you list your business on Travelling South Africa.',
+  path: '/business-listing-terms',
+});
 
 export default function BusinessListingTermsPage() {
   return (
