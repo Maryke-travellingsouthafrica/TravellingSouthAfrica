@@ -8,6 +8,7 @@ import { LanguageProvider } from '@/contexts/language-context';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { FirestoreErrorBoundary } from '@/firebase/firestore/firestore-error-boundary';
 import { DEFAULT_OG_IMAGE, SITE_URL, defaultOpenGraph } from '@/lib/site';
+import { brushFont } from '@/lib/fonts';
 
 const siteUrl = SITE_URL;
 
@@ -45,7 +46,7 @@ const organizationSchema = {
     'https://www.facebook.com/people/Travellingsouthafricacoza/61586123114017/',
     'https://www.instagram.com/travellingsouthafrica.co.za?utm_source=qr&igsh=ZTV6OGM4MWx2MW1r',
     'https://www.tiktok.com/@travellingsouthaf?_r=1&_t=ZS-949r0bDVUzV',
-    'https://za.pinterest.com/travellingsouthafrica/?invite_code=ce83b92eb4ef48c7a45fd836c5619898&sender=1107674608259442133'
+    'https://www.youtube.com/@travellingsouthafrica',
   ],
   keywords: "travel south africa, travelling south africa, travel sa, travellingsa, south africa travel guide"
 };
@@ -94,7 +95,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={brushFont.variable} suppressHydrationWarning>
       <head>
         {/* GA4 direct tag (Measurement ID: G-PZS244GVLR). Replaced a previous GTM container
             (GTM-05SCK85RK9) that was removed — do not reintroduce GTM here alongside this. */}

@@ -1,122 +1,277 @@
 import Link from 'next/link';
-import Logo from './logo';
+import {
+  BedDouble,
+  FileCheck,
+  FileText,
+  Mail,
+  Map as MapIcon,
+  MapPin,
+  MessageCircleMore,
+  Monitor,
+  Mountain,
+  NotebookPen,
+  RefreshCcw,
+  Route,
+  ShieldCheck,
+  Signpost,
+  Smartphone,
+  Star,
+  Store,
+  Tablet,
+  Target,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { Translatable } from './translatable';
-import { Facebook, Instagram } from 'lucide-react';
+import { COMPANY } from '@/lib/company';
+import { cn } from '@/lib/utils';
 
-const footerNavs = [
+/**
+ * Footer background photo.
+ * TODO(client): temporary crop of the landscape in the footer artwork; swap in the client's
+ * clean photo by changing this path (any width; it is cropped to fit).
+ */
+const FOOTER_BG = '/Images/footer/footer-bg.webp';
+
+/** The map-and-flag part of the logo; its dark wordmark wouldn't read on the dark footer. */
+const LOGO_EMBLEM = '/Images/footer/tsa-emblem.png';
+
+/** The yellow of the brush strokes in the artwork. */
+const BRUSH_YELLOW = 'text-[#F6C200]';
+
+const FOCUS =
+  'rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C200] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d120c]';
+
+type NavItem = { href: string; name: string; icon: LucideIcon };
+
+const columns: { heading: string; items: NavItem[] }[] = [
   {
-    label: 'Explore',
+    heading: 'Explore',
     items: [
-      { href: '/provinces', name: 'Provinces' },
-      { href: '/towns', name: 'Towns' },
-      { href: '/sights', name: 'Sights' },
-      { href: '/routes', name: 'Routes' },
-      { href: '/accommodations', name: 'Accommodations' },
+      { href: '/provinces', name: 'Provinces', icon: MapPin },
+      { href: '/towns', name: 'Towns', icon: Signpost },
+      { href: '/sights', name: 'Sights', icon: Mountain },
+      { href: '/routes', name: 'Routes', icon: MapIcon },
+      { href: '/accommodations', name: 'Accommodations', icon: BedDouble },
+      { href: '/service-providers', name: 'Service Providers', icon: Store },
     ],
   },
   {
-    label: 'Service Providers',
+    heading: 'Travel Tools',
     items: [
-      { href: '/plan-your-trip', name: 'Plan Your Trip' },
-      { href: '/service-providers/currency-converter', name: 'Currency Converter' },
-      { href: '/service-providers/slang', name: 'Slang' },
+      { href: '/plan-your-trip', name: 'Plan My Trip', icon: Route },
+      { href: '/service-providers/currency-converter', name: 'Currency Converter', icon: RefreshCcw },
+      { href: '/service-providers/slang', name: 'South African Slang', icon: MessageCircleMore },
     ],
   },
   {
-    label: 'Company',
+    heading: 'About TSA',
     items: [
-      { href: '/contact', name: 'Contact Us' },
-      { href: '/privacy-policy', name: 'Privacy Policy' },
+      { href: '/about', name: 'About Us', icon: Users },
+      { href: '/about#our-mission', name: 'Our Mission', icon: Target },
+      { href: '/about#why-tsa', name: 'Why TSA', icon: Star },
+    ],
+  },
+  {
+    heading: 'Company',
+    items: [
+      { href: '/contact', name: 'Contact Us', icon: Mail },
+      { href: '/privacy-policy', name: 'Privacy Policy', icon: ShieldCheck },
+      { href: '/terms-and-conditions', name: 'Terms & Conditions', icon: FileText },
+      { href: '/paia-manual', name: 'PAIA Manual', icon: FileCheck },
     ],
   },
 ];
 
+// Brand marks, drawn white on their brand colour as in the artwork.
+const FacebookMark = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+    <path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.03.28-1.73 1.76-1.73z" />
+  </svg>
+);
+const InstagramMark = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-4 w-4">
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+  </svg>
+);
+const TikTokMark = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .53.04.77.12V9.77a5.73 5.73 0 0 0-.77-.05 5.68 5.68 0 1 0 5.68 5.68V9.01a7.34 7.34 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48z" />
+  </svg>
+);
+const YouTubeMark = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-4 w-4">
+    <path d="M9.5 7.5v9l7.5-4.5z" />
+  </svg>
+);
+
 const socialLinks = [
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/people/Travellingsouthafricacoza/61586123114017/?rdid=ac4Uq7NU11pGCXAW&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1BvH8jhpno%2F',
+    tile: 'bg-[#1877F2]',
+    Mark: FacebookMark,
+  },
   {
     name: 'Instagram',
     href: 'https://www.instagram.com/travellingsouthafrica.co.za?utm_source=qr&igsh=ZTV6OGM4MWx2MW1r',
-    icon: (props: any) => <Instagram {...props} />,
+    tile: 'bg-[linear-gradient(45deg,#FEDA75,#FA7E1E_25%,#D62976_50%,#962FBF_75%,#4F5BD5)]',
+    Mark: InstagramMark,
   },
   {
     name: 'TikTok',
     href: 'https://www.tiktok.com/@travellingsouthaf?_r=1&_t=ZS-949r0bDVUzV',
-    icon: (props: any) => (
-      <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-2.43.03-4.83-.95-6.43-2.98-1.6-2.03-2.06-4.84-1.15-7.23.12-.31.25-.62.39-.92.08-.17.15-.34.23-.51.05-.11.1-.22.15-.33.02-.05.04-.1.05-.14l.01-.02.01-.02.01-.02.01-.01c.01 0 .01 0 .01-.01.3-.68.64-1.34 1.02-1.99.31-.52.64-1.03.99-1.52.02-.03.04-.06.06-.09.07-.1.14-.2.21-.3.02-.03.04-.06.05-.08.08-.13.16-.25.24-.38.02-.03.04-.06.06-.09.06-.1.12-.2.18-.3.03-.04.05-.08.08-.12.1-.15.19-.3.29-.44.02-.03.04-.06.06-.09.11-.16.22-.32.33-.48.02-.03.04-.05.05-.08.08-.12.16-.24.24-.36.02-.03.04-.06.06-.08.06-.1.12-.2.18-.29.03-.05.06-.09.09-.14.07-.11.13-.22.2-.33.1-.16.2-.32.31-.47.16-.24.32-.48.48-.72.03-.05.06-.09.09-.14.06-.11.12-.22.18-.33.02-.04.04-.07.06-.11.09-.15.18-.3.27-.45l.03-.05.03-.05c0-.01.01-.01.01-.02zM7.99 15.86c.01-.02.01-.03.02-.05.02-.04.03-.08.05-.12.02-.04.03-.07.05-.11.18-.38.39-.76.61-1.13.18-.31.37-.62.56-.92.36-.59.78-1.15 1.25-1.68.24-.26.5-.52.76-.77.02-.02.03-.03.05-.05.21-.19.42-.38.64-.56.45-.37.91-.71 1.4-1.02.2-.12.4-.24.6-.35.19-.11.38-.22.57-.33l.01-.01c.02-.01.03-.02.05-.03.11-.06.22-.12.33-.18.03-.02.06-.03.1-.05.08-.04.17-.08.25-.12.38-.17.77-.32 1.16-.45v-3.46c-.94.13-1.86.51-2.66 1.11-1.29.98-2.34 2.29-3.1 3.79-.19.38-.37.76-.53 1.15-.07.16-.13.33-.2.49-.12.29-.23.59-.34.88-.07.19-.14.38-.2.57-.04.11-.07.22-.11.33-.09.25-.18.49-.26.74l-.07.22-.05.16-.04.12-.01.04-.01.03c-.01.04-.02.07-.03.11-.03.1-.06.2-.09.29-.02.06-.04.11-.06.17-.01.03-.02.06-.03.09v.01c-.02.06-.03.11-.05.17-.01.03-.02.05-.02.08-.03.09-.06.18-.08.27-.02.06-.03.12-.05.18-.01.03-.02.06-.03.1-.01.03-.01.06-.02.09-.01.04-.02.09-.03.13-.01.03-.01.06-.02.09-.01.03-.02.06-.03.1-.03.11-.06.22-.08.33l-.02.08c-.01.04-.02.08-.03.12-.03.12-.05.24-.07.36-.01.04-.02.09-.03.13z" />
-      </svg>
-    ),
+    tile: 'bg-black ring-1 ring-white/30',
+    Mark: TikTokMark,
   },
   {
-    name: 'Facebook',
-    href: 'https://www.facebook.com/people/Travellingsouthafricacoza/61586123114017/?rdid=ac4Uq7NU11pGCXAW&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1BvH8jhpno%2F',
-    icon: (props: any) => <Facebook {...props} />,
-  },
-  {
-    name: 'Pinterest',
-    href: 'https://za.pinterest.com/travellingsouthafrica/?invite_code=ce83b92eb4ef48c7a45fd836c5619898&sender=1107674608259442133',
-    icon: (props: any) => (
-      <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-        <path d="M12.017 2.001c-5.485 0-9.94 4.455-9.94 9.94 0 4.35 2.76 8.055 6.596 9.42-.05-.333-.08-.887.02-1.28.09-.38.6-2.55.6-2.55s-.15-.3-.15-.742c0-.695.405-1.215.915-1.215.435 0 .645.33.645.72 0 .435-.27.99-.405 1.53-.12.48.24.87.72.87.87 0 1.545-1.02 1.545-2.385 0-1.26-.87-2.205-2.025-2.205-1.38 0-2.31 1.02-2.31 2.25 0 .285.09.585.225.765.045.06.06.12.03.21-.015.06-.045.18-.06.27-.03.09-.09.12-.18.09-1.05-.36-1.575-1.5-1.575-2.7 0-1.995 1.5-3.795 4.125-3.795 2.1 0 3.705 1.5 3.705 3.45 0 2.115-1.215 3.795-3.03 3.795-.6 0-.96-.48-.81-.99.18-.63.525-1.32.525-1.32.15-.315.09-.27.285-.51.15-.195.27-.375.27-.585 0-.21-.12-.39-.27-.39-.12 0-.225.12-.225.27 0 .15-.06.27-.06.27s-1.02 4.305-1.185 5.105c-.33.9-.06 2.01.6 2.7.75.81 2.025.99 2.85.45 1.155-.75 1.995-2.175 2.295-3.525.21-.99.315-2.025.315-3.09 0-5.325-4.065-9.75-9.33-9.75z" />
-      </svg>
-    ),
+    name: 'YouTube',
+    href: 'https://www.youtube.com/@travellingsouthafrica',
+    tile: 'bg-[#FF0000]',
+    Mark: YouTubeMark,
   },
 ];
 
-export const Footer = () => {
+/** A tapered yellow brush stroke, used under headings and as the full-width divider. */
+function BrushStroke({ className }: { className?: string }) {
   return (
-    <footer className="bg-secondary text-secondary-foreground border-t">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-1">
-            <Link href="/">
-              <Logo className="mb-3 ml-8 mt-7 w-32" />
-            </Link>
-            <p className="mt-4 max-w-xs">
-              <Translatable text="Your Free Comprehensive Guide to Travelling South Africa" />
-            </p>
-          </div>
-          {footerNavs.map((nav) => (
-            <div key={nav.label}>
-              <h3 className="font-headline text-lg font-semibold">
-                <Translatable text={nav.label} />
-              </h3>
-              <ul className="mt-4 space-y-2">
-                {nav.items.map((item) => (
-                  <li key={item.name}>
-                    <Link
-                      href={item.href}
-                      className="hover:text-primary transition-colors"
-                    >
-                      <Translatable text={item.name} />
+    <svg
+      viewBox="0 0 200 14"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className={cn(BRUSH_YELLOW, className)}
+    >
+      <path
+        fill="currentColor"
+        d="M1.8 9.6C38 3.6 98 .9 198 2.2c1.6 0 2 3.4.3 3.8C141 8.6 76 10.6 6 13.6c-3.6.2-5.6-3.4-4.2-4z"
+      />
+    </svg>
+  );
+}
+
+function ColumnHeading({ children }: { children: string }) {
+  return (
+    <div className="mb-5">
+      <h2 className="font-brush text-[2rem] leading-tight text-white">
+        <Translatable text={children} />
+      </h2>
+      <BrushStroke className="mt-1 h-3 w-40" />
+    </div>
+  );
+}
+
+const LINK = cn(
+  'inline-flex items-center gap-3 text-[1.0625rem] text-white/90 transition-colors hover:text-[#F6C200]',
+  FOCUS
+);
+
+// Columns: 1 on phones (horizontal dividers), 2 from sm, 3 from md, 5 from xl (vertical dividers).
+const COLUMN =
+  'border-white/25 pt-6 first:border-0 first:pt-0 max-sm:border-t sm:pt-0 xl:border-l xl:pl-8 xl:first:border-l-0 xl:first:pl-0';
+
+export const Footer = () => {
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="relative isolate overflow-hidden bg-[#0d120c] text-white">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[clamp(260px,24vw,440px)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={FOOTER_BG}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-[30%_top]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/0 from-20% via-[#0d120c]/75 via-60% to-[#0d120c]" />
+      </div>
+
+      <div className="container mx-auto px-4 pb-8 pt-[clamp(150px,15vw,250px)]">
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-5 xl:gap-0"
+        >
+          {columns.map((column) => (
+            <div key={column.heading} className={COLUMN}>
+              <ColumnHeading>{column.heading}</ColumnHeading>
+              <ul className="space-y-3">
+                {column.items.map(({ href, name, icon: Icon }) => (
+                  <li key={href}>
+                    <Link href={href} className={LINK}>
+                      <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <Translatable text={name} />
                     </Link>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
-        </div>
-        <div className="mt-12 border-t pt-8">
-          <div className="flex justify-center gap-6 mb-6">
-            {socialLinks.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors transform hover:scale-110"
-              >
-                <span className="sr-only">{item.name}</span>
-                <item.icon className="h-6 w-6" />
-              </Link>
-            ))}
+
+          <div className={COLUMN}>
+            <ColumnHeading>Follow Us</ColumnHeading>
+            <ul className="space-y-3">
+              {socialLinks.map(({ name, href, tile, Mark }) => (
+                <li key={name}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                    <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white', tile)}>
+                      <Mark />
+                    </span>
+                    {name}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link href="/blog" className={LINK}>
+                  <NotebookPen className="h-6 w-6 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Translatable text="Blog" />
+                </Link>
+              </li>
+            </ul>
           </div>
-          <div className="text-muted-foreground flex flex-col sm:flex-row justify-between items-center text-center sm:text-left">
-            <p className="order-2 sm:order-1 mt-4 sm:mt-0">
-              &copy; {new Date().getFullYear()} Travelling South Africa Reborn. All
-              rights reserved.
+        </nav>
+
+        <BrushStroke className="mt-12 h-4 w-full" />
+
+        <div className="mt-8 flex flex-col items-center gap-8 lg:flex-row lg:justify-between">
+          <Link href="/" className={cn('flex flex-col items-center gap-4 sm:flex-row', FOCUS)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO_EMBLEM} alt="" width={347} height={136} loading="lazy" className="h-16 w-auto md:h-20" />
+            <span className="text-center sm:text-left">
+              <span className="block text-2xl font-bold tracking-tight lg:text-4xl">TravellingSouthAfrica.co.za</span>
+              <span className="mt-1 block font-brush text-xl text-white/95 lg:text-3xl">
+                <Translatable text="Map it. Plan it. Own it." />
+              </span>
+              <BrushStroke className="mx-auto mt-1 h-3 w-48 sm:mx-0 sm:ml-10 lg:w-72" />
+            </span>
+          </Link>
+
+          <div className="flex flex-col items-center lg:border-l lg:border-white/40 lg:pl-10">
+            <div className="flex items-end gap-3" aria-hidden="true">
+              <Monitor className="h-12 w-12" strokeWidth={1.5} />
+              <Tablet className="h-10 w-10" strokeWidth={1.5} />
+              <Smartphone className="h-8 w-8" strokeWidth={1.5} />
+            </div>
+            <p className="mt-2 whitespace-nowrap font-brush text-xl lg:text-2xl">
+              <Translatable text="Plan" /> <span className={BRUSH_YELLOW}>•</span>{' '}
+              <Translatable text="Discover" /> <span className={BRUSH_YELLOW}>•</span>{' '}
+              <Translatable text="Explore" />
             </p>
-            <p className="order-1 sm:order-2">Email: maryke@travellingsouthafrica.co.za</p>
           </div>
+        </div>
+
+        <div className="mt-8 grid gap-2 border-t border-white/15 pt-6 text-center text-sm text-white/80 lg:grid-cols-[1fr_auto_1fr] lg:gap-0 lg:text-left">
+          <p>
+            &copy; {year} {COMPANY.legalName}. <Translatable text="All rights reserved." />
+          </p>
+          <p className="lg:border-x lg:border-white/40 lg:px-6">
+            <Translatable text="Registration:" /> {COMPANY.registrationNumber}
+          </p>
+          <p className="lg:text-right">
+            <Translatable text="A South African Travel Discovery Platform." />
+          </p>
         </div>
       </div>
     </footer>

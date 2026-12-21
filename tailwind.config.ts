@@ -13,6 +13,7 @@ export default {
         body: ['Inter', 'sans-serif'],
         headline: ['Playfair Display', 'serif'],
         code: ['monospace'],
+        brush: ['var(--font-brush)', 'cursive'],
       },
       colors: {
         background: 'hsl(var(--background))',
