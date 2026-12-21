@@ -680,16 +680,6 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'bhongweni',
-    name: 'Bhongweni',
-    provinceSlug: 'gauteng',
-    population: 'N/A',
-    imageId: 'town-generic',
-    description: '',
-    nearbySightSlugs: [],
-    mapEmbed: ''
-  },
-  {
     slug: 'birkenhead',
     name: 'Birkenhead',
     provinceSlug: 'western-cape',
@@ -850,16 +840,6 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'botha-ah',
-    name: 'Botha AH',
-    provinceSlug: 'gauteng',
-    population: 'N/A',
-    imageId: 'town-generic',
-    description: '',
-    nearbySightSlugs: [],
-    mapEmbed: ''
-  },
-  {
     slug: 'bothaville',
     name: 'Bothaville',
     provinceSlug: 'free-state',
@@ -942,7 +922,7 @@ export const towns = [
   {
     slug: 'braunschweig',
     name: 'Braunschweig',
-    provinceSlug: 'mpumalanga',
+    provinceSlug: 'eastern-cape',
     population: 'N/A',
     imageId: 'town-generic',
     description: '',
@@ -2170,8 +2150,8 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'epumalanga',
-    name: 'Epumalanga',
+    slug: 'mpumalanga',
+    name: 'Mpumalanga',
     provinceSlug: 'kwazulu-natal',
     population: 'N/A',
     imageId: 'town-generic',
@@ -4132,7 +4112,7 @@ export const towns = [
   {
     slug: 'kudube',
     name: 'Kudube',
-    provinceSlug: 'limpopo',
+    provinceSlug: 'gauteng',
     population: 'N/A',
     imageId: 'town-generic',
     description: '',
@@ -4150,8 +4130,8 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'kurland-estate',
-    name: 'Kurland Estate',
+    slug: 'kurland',
+    name: 'Kurland',
     provinceSlug: 'western-cape',
     population: 'N/A',
     imageId: 'town-generic',
@@ -4470,8 +4450,8 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'lochie',
-    name: 'Lochie',
+    slug: 'lochiel',
+    name: 'Lochiel',
     provinceSlug: 'mpumalanga',
     population: 'N/A',
     imageId: 'town-generic',
@@ -4602,7 +4582,7 @@ export const towns = [
   {
     slug: 'mabopane',
     name: 'Mabopane',
-    provinceSlug: 'north-west',
+    provinceSlug: 'gauteng',
     population: 'N/A',
     imageId: 'town-generic',
     description: '',
@@ -4802,7 +4782,7 @@ export const towns = [
   {
     slug: 'matatiele',
     name: 'Matatiele',
-    provinceSlug: 'kwazulu-natal',
+    provinceSlug: 'eastern-cape',
     population: 'N/A',
     imageId: 'town-generic',
     description: '',
@@ -4970,16 +4950,6 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'middelvlei-ah',
-    name: 'Middelvlei AH',
-    provinceSlug: 'gauteng',
-    population: 'N/A',
-    imageId: 'town-generic',
-    description: '',
-    nearbySightSlugs: [],
-    mapEmbed: ''
-  },
-  {
     slug: 'midrand',
     name: 'Midrand',
     provinceSlug: 'gauteng',
@@ -5003,16 +4973,6 @@ export const towns = [
     slug: 'miga',
     name: 'Miga',
     provinceSlug: 'north-west',
-    population: 'N/A',
-    imageId: 'town-generic',
-    description: '',
-    nearbySightSlugs: [],
-    mapEmbed: ''
-  },
-  {
-    slug: 'millside',
-    name: 'Millside',
-    provinceSlug: 'gauteng',
     population: 'N/A',
     imageId: 'town-generic',
     description: '',
@@ -5240,8 +5200,8 @@ export const towns = [
     mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d52844.75783307559!2d22.07338574252929!3d-34.179503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1dd63d2745a5573d%3A0x7a228394465d6e2!2sMossel%20Bay!5e0!3m2!1sen!2sza!4v1678889601234!5m2!1sen!2sza'
   },
   {
-    slug: 'mothibastad',
-    name: 'Mothibastad',
+    slug: 'mathibestad',
+    name: 'Mathibestad',
     provinceSlug: 'north-west',
     population: 'N/A',
     imageId: 'town-generic',
@@ -7670,8 +7630,8 @@ export const towns = [
     mapEmbed: ''
   },
   {
-    slug: 'blouberg',
-    name: 'Blouberg',
+    slug: 'bloubergstrand',
+    name: 'Bloubergstrand',
     provinceSlug: 'western-cape',
     population: 'N/A',
     imageId: 'town-generic',

@@ -26,6 +26,18 @@ const nextConfig: NextConfig = {
       { source: '/service-providers/attractions', destination: '/service-providers/activities', statusCode: 301 },
       // The blog used to live here.
       { source: '/instagram', destination: '/blog', statusCode: 301 },
+      // December 2026 town amendments (scripts/migrate-town-amendments.ts).
+      // Renamed towns go to their new slug.
+      { source: '/towns/blouberg', destination: '/towns/bloubergstrand', statusCode: 301 },
+      { source: '/towns/mothibastad', destination: '/towns/mathibestad', statusCode: 301 },
+      { source: '/towns/epumalanga', destination: '/towns/mpumalanga', statusCode: 301 },
+      { source: '/towns/lochie', destination: '/towns/lochiel', statusCode: 301 },
+      { source: '/towns/kurland-estate', destination: '/towns/kurland', statusCode: 301 },
+      // Removed towns go to their province page.
+      { source: '/towns/bhongweni', destination: '/provinces/gauteng', statusCode: 301 },
+      { source: '/towns/botha-ah', destination: '/provinces/gauteng', statusCode: 301 },
+      { source: '/towns/middelvlei-ah', destination: '/provinces/gauteng', statusCode: 301 },
+      { source: '/towns/millside', destination: '/provinces/gauteng', statusCode: 301 },
     ];
   },
   images: {
