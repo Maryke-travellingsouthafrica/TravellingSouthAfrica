@@ -133,6 +133,13 @@ export default function ContactPage() {
             </div>
           </form>
         </Form>
+
+        <p className="mt-10 text-center text-muted-foreground">
+          <Translatable text="Or email us at" />{' '}
+          <a href="mailto:info@travellingsouthafrica.co.za" className="font-medium text-primary hover:underline">
+            info@travellingsouthafrica.co.za
+          </a>
+        </p>
       </div>
     </div>
   );

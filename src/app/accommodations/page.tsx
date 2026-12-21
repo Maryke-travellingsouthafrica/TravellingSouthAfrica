@@ -75,16 +75,12 @@ export default async function AccommodationsPage(props: { searchParams?: Promise
  
         {listings.length > 0 && (
           <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-4">
-              {town ? (
-                <>{listings.length} {listings.length === 1 ? 'listing' : 'listings'} in {town.name}</>
-              ) : (
-                <>
-                  <Translatable text="All Approved Accommodations" />
-                  <span className="text-sm font-normal text-muted-foreground ml-2">({listings.length} listings)</span>
-                </>
-              )}
-            </h3>
+            {/* No listing counts on public pages. A town's heading is already above. */}
+            {!town && (
+              <h3 className="text-xl font-semibold mb-4">
+                <Translatable text="All Approved Accommodations" />
+              </h3>
+            )}
             <AccommodationGrid listings={listings} />
           </div>
         )}

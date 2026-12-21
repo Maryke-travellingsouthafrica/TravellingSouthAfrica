@@ -292,16 +292,11 @@ export function ServiceProviderListings({
         </div>
 
         {listings.length > 0 ? (
-            <>
-            <p className="text-sm text-muted-foreground mb-6">
-                {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
-            </p>
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {listings.map(listing => (
                   <ServiceProviderCard key={listing.id} listing={listing} />
                 ))}
             </div>
-            </>
         ) : (
             <div className="text-center py-16 max-w-lg mx-auto">
               <Card>

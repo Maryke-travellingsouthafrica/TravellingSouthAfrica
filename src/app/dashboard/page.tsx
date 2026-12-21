@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { logout } from "@/firebase/auth/actions";
 import Link from "next/link";
 import { MyItineraries } from "@/components/dashboard/my-itineraries";
-import { Bed, Calculator, Languages, LogOut, PlusCircle } from "lucide-react";
+import { Calculator, Languages, LogOut, PlusCircle } from "lucide-react";
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -47,7 +47,7 @@ export default function DashboardPage() {
         <div className="mt-12 space-y-12">
           {user && <MyItineraries user={user} />}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
              <Card className="flex flex-col text-center">
               <CardHeader className="items-center">
                 <div className="rounded-full bg-primary/10 p-3 text-primary">
@@ -64,20 +64,6 @@ export default function DashboardPage() {
                       <Translatable text="Go to Trip Planner" />
                   </Link>
                 </Button>
-              </CardContent>
-            </Card>
-             <Card className="flex flex-col text-center">
-              <CardHeader className="items-center">
-                 <div className="rounded-full bg-primary/10 p-3 text-primary">
-                    <Bed className="h-8 w-8" />
-                </div>
-                <CardTitle><Translatable text="My Bookings" /></CardTitle>
-              </CardHeader>
-              <CardContent className="flex-grow flex flex-col justify-between">
-                <p className="text-muted-foreground mb-4">
-                  <Translatable text="Accommodation booking history will be available here soon." />
-                </p>
-                <Button disabled><Translatable text="View Bookings" /></Button>
               </CardContent>
             </Card>
             <Card className="flex flex-col text-center">

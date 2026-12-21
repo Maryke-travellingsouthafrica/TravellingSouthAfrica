@@ -60,10 +60,10 @@ export function TownListings({ townSlug, townName }: { townSlug: string; townNam
         <Tabs defaultValue="accommodation">
           <TabsList>
             <TabsTrigger value="accommodation">
-              <Translatable text="Accommodation" /> ({accommodations.length})
+              <Translatable text="Accommodation" />
             </TabsTrigger>
             <TabsTrigger value="services">
-              <Translatable text="Service Providers" /> ({serviceProviders.length})
+              <Translatable text="Service Providers" />
             </TabsTrigger>
           </TabsList>
 
