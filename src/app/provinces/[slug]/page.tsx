@@ -36,7 +36,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const description = `Your complete travel guide to ${province.name} with Travelling South Africa (Travel SA). Discover the best towns, sights, and routes for your trip.`;
 
   return {
-    title,
+    // absolute: the title already names the site, so skip the root "| Travelling South Africa" template (same as the town pages).
+    title: { absolute: title },
     description,
     alternates: {
       canonical: `/provinces/${province.slug}`,
