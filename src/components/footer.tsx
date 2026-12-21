@@ -154,22 +154,23 @@ function BrushStroke({ className }: { className?: string }) {
 function ColumnHeading({ children }: { children: string }) {
   return (
     <div className="mb-5">
-      <h2 className="font-brush text-[2rem] leading-tight text-white">
+      <h2 className="font-brush text-[1.6rem] leading-tight text-white sm:text-[2rem]">
         <Translatable text={children} />
       </h2>
-      <BrushStroke className="mt-1 h-3 w-40" />
+      <BrushStroke className="mt-1 h-2.5 w-28 sm:h-3 sm:w-40" />
     </div>
   );
 }
 
 const LINK = cn(
-  'inline-flex items-center gap-3 text-[1.0625rem] text-white/90 transition-colors hover:text-[#F6C200]',
+  'inline-flex items-center gap-2 text-[0.95rem] text-white/90 transition-colors hover:text-[#F6C200] sm:gap-3 sm:text-[1.0625rem]',
   FOCUS
 );
 
-// Columns: 1 on phones (horizontal dividers), 2 from sm, 3 from md, 5 from xl (vertical dividers).
+// Columns: 2 across on phones (a horizontal divider above each new row; Follow Us full width),
+// 2 from sm, 3 from md, 5 from xl (vertical dividers).
 const COLUMN =
-  'border-white/25 pt-6 first:border-0 first:pt-0 max-sm:border-t sm:pt-0 xl:border-l xl:pl-8 xl:first:border-l-0 xl:first:pl-0';
+  'border-white/25 max-sm:[&:nth-child(n+3)]:border-t max-sm:[&:nth-child(n+3)]:pt-6 xl:border-l xl:pl-8 xl:first:border-l-0 xl:first:pl-0';
 
 export const Footer = () => {
   const year = new Date().getFullYear();
@@ -191,7 +192,7 @@ export const Footer = () => {
       <div className="container mx-auto px-4 pb-8 pt-[clamp(150px,15vw,250px)]">
         <nav
           aria-label="Footer"
-          className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-5 xl:gap-0"
+          className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-8 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-5 xl:gap-0"
         >
           {columns.map((column) => (
             <div key={column.heading} className={COLUMN}>
@@ -209,9 +210,9 @@ export const Footer = () => {
             </div>
           ))}
 
-          <div className={COLUMN}>
+          <div className={cn(COLUMN, 'max-sm:col-span-2')}>
             <ColumnHeading>Follow Us</ColumnHeading>
-            <ul className="space-y-3">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:block sm:space-y-3">
               {socialLinks.map(({ name, href, tile, Mark }) => (
                 <li key={name}>
                   <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
@@ -264,7 +265,7 @@ export const Footer = () => {
 
         <div className="mt-8 grid gap-2 border-t border-white/15 pt-6 text-center text-sm text-white/80 lg:grid-cols-[1fr_auto_1fr] lg:gap-0 lg:text-left">
           <p>
-            &copy; {year} {COMPANY.legalName}. <Translatable text="All rights reserved." />
+            &copy; {year} {COMPANY.legalName}. <Translatable text="All rights reserved." className="whitespace-nowrap" />
           </p>
           <p className="lg:border-x lg:border-white/40 lg:px-6">
             <Translatable text="Registration:" /> {COMPANY.registrationNumber}
