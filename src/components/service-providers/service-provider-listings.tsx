@@ -302,7 +302,7 @@ export function ServiceProviderListings({
               <Card>
                 <CardContent className="p-10">
                     <Building2 className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-xl font-semibold">No Listings Yet</h3>
+                    <h3 className="text-xl font-semibold">No listings in this category yet</h3>
                     <p className="text-lg text-muted-foreground mb-6 mt-2">
                       Be the first to showcase your service in the "{title}" category. Your listing could be the first one travelers see!
                     </p>
