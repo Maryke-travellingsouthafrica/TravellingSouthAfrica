@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, informationOfficerPhone } from '@/lib/company';
 import {
   Details,
   Email,
@@ -209,7 +209,7 @@ export default function PrivacyPolicyPage() {
             ['Company', COMPANY.legalName],
             ['Information Officer', 'Charles Lowings'],
             ['Email', <Email key="email" address={COMPANY.email} />],
-            ['Telephone', COMPANY.phone],
+            ['Telephone', informationOfficerPhone],
             ['Physical Address', 'Sunningdale, Cape Town'],
           ]}
         />

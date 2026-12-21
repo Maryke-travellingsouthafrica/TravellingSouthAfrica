@@ -3,18 +3,24 @@
  * Change a detail here and every page that shows it follows.
  */
 
-/**
- * The company's telephone number on every legal page (Privacy Policy, Terms & Conditions,
- * PAIA Manual) and the PAIA Information Officer's number.
- * TODO(client): Charles is confirming the number. The PAIA Manual's company details had
- * +27 67 707 2988; the Privacy Policy, the Terms and the PAIA Information Officer have this one.
+/*
+ * Telephone numbers. TODO(client): Charles is confirming which number is right; until then each
+ * document shows the number its own source text gives. Changing one value here updates every
+ * page that shows it.
  */
-const PHONE = '+27 70 400 9093';
+
+/** The company's number, as in the PAIA Manual section 4 (company details). */
+export const companyPhone = '+27 67 707 2988';
+
+/**
+ * The Information Officer's number: PAIA Manual section 5, and the contact number in the
+ * Privacy Policy (section 15) and the Terms & Conditions (section 17).
+ */
+export const informationOfficerPhone = '+27 70 400 9093';
 
 export const COMPANY = {
   /** Registered name, exactly as on the CIPC registration. */
   legalName: 'TRAVELLING SOUTH AFRICA (Pty) Ltd',
   registrationNumber: '2026/680871/07',
   email: 'info@travellingsouthafrica.co.za',
-  phone: PHONE,
 } as const;

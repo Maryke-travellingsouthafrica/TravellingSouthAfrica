@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, informationOfficerPhone } from '@/lib/company';
 import { Details, Email, LegalPage, List, P, Section, SignOff, Subtitle } from '@/components/legal/legal-page';
 
 export const metadata: Metadata = pageMetadata({
@@ -196,7 +196,7 @@ export default function TermsAndConditionsPage() {
             ['Registration number', COMPANY.registrationNumber],
             ['Registered / physical address', 'Sunningdale, Cape Town'],
             ['Email', <Email key="email" address={COMPANY.email} />],
-            ['Telephone', COMPANY.phone],
+            ['Telephone', informationOfficerPhone],
             ['Website', 'https://www.travellingsouthafrica.co.za'],
           ]}
         />

@@ -10,10 +10,13 @@ const LINK = 'font-medium text-primary hover:underline [overflow-wrap:anywhere]'
 export function LegalPage({
   title,
   subtitle,
+  lastUpdated = true,
   children,
 }: {
   title: string;
   subtitle?: React.ReactNode;
+  /** Show "Last updated: December 2026". The legal documents do; the About page doesn't. */
+  lastUpdated?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -23,9 +26,11 @@ export function LegalPage({
           <Translatable text={title} />
         </h1>
         {subtitle}
-        <p className="mt-4 text-sm text-muted-foreground">
-          <Translatable text="Last updated: December 2026" />
-        </p>
+        {lastUpdated && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            <Translatable text="Last updated: December 2026" />
+          </p>
+        )}
         <div className="mt-10 space-y-10">{children}</div>
       </article>
     </div>

@@ -16,6 +16,7 @@ export default function AboutPage() {
   return (
     <LegalPage
       title="About TravellingSouthAfrica.co.za"
+      lastUpdated={false}
       subtitle={<Subtitle>Discover more. Explore further. Experience South Africa.</Subtitle>}
     >
       <div className="space-y-4 leading-7 text-muted-foreground">

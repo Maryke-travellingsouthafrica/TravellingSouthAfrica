@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, companyPhone, informationOfficerPhone } from '@/lib/company';
 import { Translatable } from '@/components/translatable';
 import {
   Details,
@@ -22,7 +22,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 // Text: client-brief-2026-12/docs/paia-manual.txt (supplied 20 Dec 2026), word for word except:
-// the company name and telephone come from COMPANY; the drafting note in 10.4 is left out
+// the company name and telephone numbers come from src/lib/company.ts; the drafting note in 10.4 is left out
 // (see the TODO there); section 16 no longer says "subject to confirmation of the registered
 // company name", because the name is confirmed.
 export default function PaiaManualPage() {
@@ -92,7 +92,7 @@ export default function PaiaManualPage() {
             ['Website', 'www.travellingsouthafrica.co.za'],
             ['Physical address', '41 Penina Crescent, Sunningdale, Cape Town, Western Cape, 7441'],
             ['Postal address', 'Same as above'],
-            ['Telephone', COMPANY.phone],
+            ['Telephone', companyPhone],
             ['General email', <Email key="email" address={COMPANY.email} />],
           ]}
         />
@@ -107,7 +107,7 @@ export default function PaiaManualPage() {
               ['Full name', 'Charles Lowings'],
               ['Designation', 'CEO'],
               ['Email address', <Email key="email" address="charles@travellingsouthafrica.co.za" />],
-              ['Telephone number', COMPANY.phone],
+              ['Telephone number', informationOfficerPhone],
               ['Physical address', '41 Penina Crescent, Sunningdale, Cape Town, South Africa'],
             ]}
           />
