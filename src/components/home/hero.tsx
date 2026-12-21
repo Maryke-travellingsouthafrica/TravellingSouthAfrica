@@ -80,8 +80,10 @@ function OriginalHeroText() {
     return () => { isMounted = false; };
   }, [language, translate]);
 
+  // The homepage's one h1 (the first slide, shown on load). Same look as before: the classes set
+  // size and weight, and Tailwind's base styles give headings no styles of their own.
   return (
-    <motion.p
+    <motion.h1
       className="mt-4 text-xl font-light tracking-wider md:text-3xl text-white/90 max-w-3xl"
       variants={sentence}
       initial="hidden"
@@ -93,7 +95,7 @@ function OriginalHeroText() {
           {char}
         </motion.span>
       ))}
-    </motion.p>
+    </motion.h1>
   );
 }
 
@@ -158,9 +160,9 @@ export function Hero() {
                       initial="hidden"
                       animate="visible"
                     >
-                      <h1 className="text-4xl md:text-6xl font-bold font-headline drop-shadow-lg leading-tight">
+                      <h2 className="text-4xl md:text-6xl font-bold font-headline drop-shadow-lg leading-tight">
                         <Translatable text={slide.headline!} />
-                      </h1>
+                      </h2>
                       <p className="mt-4 text-lg md:text-2xl max-w-3xl text-white/85 font-light">
                         <Translatable text={slide.subheadline!} />
                       </p>
