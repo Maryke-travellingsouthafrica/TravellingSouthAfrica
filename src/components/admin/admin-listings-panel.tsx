@@ -1,12 +1,13 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { useFirestore, useFunctions } from '@/firebase';
-import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, writeBatch } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import { Textarea } from '../ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog';
 import { approveListing, unapproveListing, deleteListingSubmission } from '@/firebase/firestore/admin-actions';
 import { useToast } from '@/hooks/use-toast';
@@ -36,6 +37,9 @@ interface Listing {
   imageUrls?: string[];
   [key: string]: any;
 }
+
+/** Same limit as the description field on the public submission form (listing-form-tabs.tsx). */
+const DESCRIPTION_MAX = 500;
 
 const SHAREABLE_KINDS: Record<string, 'accommodation' | 'service-provider'> = {
   accommodations: 'accommodation',
@@ -108,6 +112,14 @@ function ManageListingDialog({
   const [websiteUrl, setWebsiteUrl] = useState(listing.websiteUrl || '');
   const [bookingSiteUrl, setBookingSiteUrl] = useState(listing.bookingSiteUrl || '');
   const [imageUrls, setImageUrls] = useState<string[]>(listing.imageUrls || []);
+  const [description, setDescription] = useState(listing.description || '');
+
+  // A description saved before the limit existed may be longer; it can be kept as it is (never
+  // truncated), but not made longer.
+  const originalDescriptionLength = (listing.description || '').length;
+  const descriptionLimit = Math.max(DESCRIPTION_MAX, originalDescriptionLength);
+  const descriptionTooLong = description.length > descriptionLimit;
+  const descriptionOverMax = description.length > DESCRIPTION_MAX;
 
   const handleSave = async () => {
     const trimmedEmail = contactEmail.trim();
@@ -115,14 +127,27 @@ function ManageListingDialog({
       setContactEmailError('Please enter a valid email address');
       return;
     }
+    if (descriptionTooLong) return;
     setIsSaving(true);
     try {
-      const updates = { physicalAddress, contactPhone, contactEmail: trimmedEmail, websiteUrl, bookingSiteUrl, imageUrls };
-      await updateDoc(doc(firestore, `${collectionName}_submissions`, listing.id), updates);
+      const updates = {
+        physicalAddress,
+        contactPhone,
+        contactEmail: trimmedEmail,
+        websiteUrl,
+        bookingSiteUrl,
+        imageUrls,
+        description: description.trim(),
+      };
+      // One batch, so the submission and its public copy can't drift apart: both writes
+      // succeed or neither does.
+      const batch = writeBatch(firestore);
+      batch.update(doc(firestore, `${collectionName}_submissions`, listing.id), updates);
       // An approved listing also has a public copy (same id); keep it in sync so edits go live.
       if (listing.status === 'approved') {
-        await updateDoc(doc(firestore, collectionName, listing.id), updates);
+        batch.update(doc(firestore, collectionName, listing.id), updates);
       }
+      await batch.commit();
       toast({ title: 'Listing updated successfully' });
       onClose();
     } catch (error: any) {
@@ -167,6 +192,33 @@ function ManageListingDialog({
 
         <div className="space-y-4 py-2">
           <div className="grid grid-cols-1 gap-4">
+            <div className="space-y-1">
+              <Label htmlFor="manage-listing-description">Description</Label>
+              <Textarea
+                id="manage-listing-description"
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                placeholder="Describe the listing"
+                className="min-h-[140px]"
+                aria-describedby="manage-listing-description-count"
+              />
+              <div className="flex items-start justify-between gap-4">
+                <p className="text-sm text-muted-foreground">
+                  {descriptionTooLong
+                    ? <span className="font-medium text-destructive">Too long: shorten it to {descriptionLimit} characters or fewer.</span>
+                    : descriptionOverMax
+                      ? <span className="font-medium text-amber-700">This description was already longer than {DESCRIPTION_MAX} characters. You can save it as it is, but it won't be shortened automatically.</span>
+                      : null}
+                </p>
+                <p
+                  id="manage-listing-description-count"
+                  className={`shrink-0 text-sm tabular-nums ${descriptionOverMax ? 'font-medium text-destructive' : 'text-muted-foreground'}`}
+                  aria-live="polite"
+                >
+                  {description.length}/{DESCRIPTION_MAX}
+                </p>
+              </div>
+            </div>
             <div className="space-y-1">
               <Label>Physical Address</Label>
               <Input value={physicalAddress} onChange={e => setPhysicalAddress(e.target.value)} placeholder="Enter address" />
@@ -224,7 +276,7 @@ function ManageListingDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} disabled={isSaving}>
+          <Button onClick={handleSave} disabled={isSaving || descriptionTooLong}>
             {isSaving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving...</> : 'Save Changes'}
           </Button>
         </DialogFooter>
