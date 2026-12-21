@@ -51,11 +51,15 @@ export function AddToTripDialog({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('all');
 
+  // Start from the trip's towns each time the dialog opens, and only then: the parent passes a
+  // new array on every render, so depending on it reset the user's ticks whenever the page
+  // re-rendered (a toast, a trip update) while the dialog was open.
   useEffect(() => {
     if(isOpen) {
         setCurrentSelection(selectedItems);
     }
-  }, [isOpen, selectedItems])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
   const handleSelect = (slug: string) => {
     setCurrentSelection((prev) =>
