@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
       { source: '/service-providers/vehicles', destination: '/service-providers/car-hire', statusCode: 301 },
       // The Airlines category was renamed Activities (scripts/migrate-airlines-to-activities.ts).
       { source: '/service-providers/airlines', destination: '/service-providers/activities', statusCode: 301 },
+      // "Guide" is no longer a category a listing can choose; attractions and guides now list under Activities.
+      { source: '/service-providers/attractions', destination: '/service-providers/activities', statusCode: 301 },
       // The blog used to live here.
       { source: '/instagram', destination: '/blog', statusCode: 301 },
     ];
