@@ -43,6 +43,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/add-your-listing',
     '/contact',
     '/privacy-policy',
+    '/terms-and-conditions',
+    '/paia-manual',
+    '/about',
   ].map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified,
