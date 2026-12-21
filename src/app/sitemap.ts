@@ -6,8 +6,9 @@ import { routes } from '@/lib/data/routes';
 import { getPostUrl, getPublishedPosts } from '@/lib/blog';
 import { getListingUrl } from '@/lib/listing-links';
 import { getAllPublicListings } from '@/lib/public-listings';
+import { SITE_URL } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 // Regenerated hourly so newly published blog posts appear without a redeploy.
 export const revalidate = 3600;
@@ -33,6 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/service-providers/vehicles',
     '/service-providers/technology',
     '/plan-your-trip',
+    '/blog',
+    '/events',
+    '/business-listing-terms',
     '/service-providers/currency-converter',
     '/tools/directions',
     '/service-providers/slang',

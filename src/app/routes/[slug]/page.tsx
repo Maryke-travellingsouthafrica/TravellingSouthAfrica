@@ -10,8 +10,9 @@ import { MapPin, Milestone, Mountain } from 'lucide-react';
 import { RouteHighlights } from '@/components/routes/route-highlights';
 import type { Metadata } from 'next';
 import { fetchTownPhotoMap, getServerFirestore, resolveTownImage } from '@/lib/town-image';
+import { SITE_URL } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const params = await props.params;

@@ -19,8 +19,9 @@ import { getGoogleMapsEmbedUrl } from '@/lib/maps';
 import { ListingReviews } from '@/components/reviews/listing-reviews';
 import { getInitialReviews } from '@/lib/public-listings';
 import { buildAggregateRating } from '@/lib/reviews';
+import { SITE_URL } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 export const dynamic = "force-dynamic";
 

@@ -1,0 +1,22 @@
+import type { Metadata } from 'next';
+import { towns } from '@/lib/data/towns';
+import { provinces } from '@/lib/data/provinces';
+import { canonical } from '@/lib/site';
+
+// The page is a client component, so its metadata lives here. Same title and description
+// the page sets in the browser, now in the server-rendered HTML too.
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await props.params;
+  const town = towns.find((t) => t.slug === slug);
+  if (!town) return {};
+  const province = provinces.find((p) => p.slug === town.provinceSlug);
+  return {
+    title: { absolute: `${town.name} Travel Guide | Travelling South Africa | Travel SA` },
+    description: `Your travel guide to ${town.name}, ${province?.name || 'South Africa'}. Discover highlights, attractions, and more with Travelling South Africa (Travel SA).`,
+    alternates: canonical(`/towns/${town.slug}`),
+  };
+}
+
+export default function TownLayout({ children }: { children: React.ReactNode }) {
+  return children;
+}

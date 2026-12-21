@@ -11,10 +11,11 @@ import { towns } from '@/lib/data/towns';
 import { formatEventDateRange, getEventStart, type TimestampLike } from '@/lib/events';
 import { getListingPath, getListingUrl } from '@/lib/listing-links';
 import { ShareButton } from '@/components/listings/share-button';
+import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 interface EventItem {
   id: string;

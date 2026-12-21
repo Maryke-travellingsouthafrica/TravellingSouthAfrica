@@ -4,17 +4,11 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, collection, getDocs, query, where } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 import { getBlogPostSlug, slugify } from '@/lib/slug';
+import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/site';
 
-/**
- * Blog URLs are always built on the www host. The apex domain 308-redirects to
- * www, and link-preview crawlers (WhatsApp in particular) do not reliably follow
- * a redirect on og:url / og:image — so this deliberately ignores
- * NEXT_PUBLIC_SITE_URL rather than risk it pointing at the apex.
- */
-export const BLOG_SITE_URL = 'https://www.travellingsouthafrica.co.za';
-
-/** Site-wide default share image (same one the root layout uses). */
-export const DEFAULT_OG_IMAGE = 'https://i.ibb.co/nNDFjwr0/Why-2025-Is-Africas-Year-for-Travellers-1140x530.jpg';
+/** Blog URLs use the www host: link-preview crawlers (WhatsApp in particular) don't reliably follow a redirect. */
+export const BLOG_SITE_URL = SITE_URL;
+export { DEFAULT_OG_IMAGE };
 
 const tidy = (value: unknown) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
 

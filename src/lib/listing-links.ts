@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/site';
 import { slugify } from '@/lib/slug';
 
 /**
@@ -16,9 +17,9 @@ const BASE_PATHS: Record<ListingKind, string> = {
   event: '/events',
 };
 
-/** Absolute site origin: NEXT_PUBLIC_SITE_URL, else production. No trailing slash. */
+/** Absolute site origin, the www host. No trailing slash. */
 export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za').replace(/\/+$/, '');
+  return SITE_URL;
 }
 
 /** `casa-del-sonder-AbC123…` — the slug for a listing's current name. */

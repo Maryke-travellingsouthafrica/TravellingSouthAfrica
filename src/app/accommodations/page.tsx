@@ -10,6 +10,9 @@ import { getFirestore, collection, query, where, getDocs } from 'firebase/firest
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
 import { AccommodationGrid } from '@/components/accommodations/accommodation-grid';
+import { cache } from 'react';
+import type { Metadata } from 'next';
+import { canonical } from '@/lib/site';
  
 // Initialize Firebase for server-side fetching
 function getFirebaseApp() {
@@ -21,7 +24,8 @@ function getFirebaseApp() {
   }
 }
  
-async function getAccommodations(townSlug?: string) {
+// Cached per request: generateMetadata and the page both need the same listings.
+const getAccommodations = cache(async (townSlug?: string) => {
   try {
     const app = getFirebaseApp();
     const firestore = getFirestore(app);
@@ -46,6 +50,17 @@ async function getAccommodations(townSlug?: string) {
     console.error('Error fetching accommodations:', error);
     return [];
   }
+});
+
+// A town's own listings are a page worth indexing, so it keeps its ?town= in the canonical.
+// An unknown town or one with no listings is a near-empty page: it points at /accommodations.
+export async function generateMetadata(props: { searchParams?: Promise<{ town?: string }> }): Promise<Metadata> {
+  const townSlug = (await props.searchParams)?.town;
+  const town = townSlug ? towns.find((t) => t.slug === townSlug) : null;
+  if (!town || (await getAccommodations(town.slug)).length === 0) {
+    return { alternates: canonical('/accommodations') };
+  }
+  return { alternates: canonical(`/accommodations?town=${encodeURIComponent(town.slug)}`) };
 }
  
 export default async function AccommodationsPage(props: { searchParams?: Promise<{ town?: string }> }) {

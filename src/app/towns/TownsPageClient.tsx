@@ -13,8 +13,9 @@ import { useState, useMemo, useEffect } from 'react';
 import Script from 'next/script';
 import { useFirestore } from '@/firebase';
 import { fetchTownPhotoMap, resolveTownImage } from '@/lib/town-image';
+import { SITE_URL } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 export default function TownsClient() {
   const [searchTerm, setSearchTerm] = useState('');

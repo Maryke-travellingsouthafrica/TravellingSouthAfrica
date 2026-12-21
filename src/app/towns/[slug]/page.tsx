@@ -18,8 +18,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import Script from 'next/script';
 import { TownListings } from '@/components/towns/town-listings';
 import { TownSights } from '@/components/towns/town-sights';
+import { SITE_URL } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 export default function TownDetailPage() {
   const params = useParams();

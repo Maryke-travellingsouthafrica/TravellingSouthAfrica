@@ -70,7 +70,7 @@ export function Header() {
                 <Link href="/service-providers"><Translatable text="Service Providers" /></Link>
             </Button>
             <Button variant="ghost" className={NAV_LINK} asChild>
-                <Link href="/instagram"><Translatable text="Blog" /></Link>
+                <Link href="/blog"><Translatable text="Blog" /></Link>
             </Button>
             <Button variant="ghost" className={NAV_LINK} asChild>
                 <Link href="/contact"><Translatable text="Contact" /></Link>
@@ -133,7 +133,7 @@ export function Header() {
                       </Link>
                     )}
                      <Link
-                        href="/instagram"
+                        href="/blog"
                         onClick={() => setIsOpen(false)}
                         className="text-lg font-medium"
                       >

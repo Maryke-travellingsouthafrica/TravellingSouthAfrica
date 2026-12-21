@@ -13,6 +13,7 @@ import { firebaseConfig } from "@/firebase/config";
 import { towns } from '@/lib/data/towns';
 import { RatingBadge } from '@/components/reviews/rating-stars';
 import type { ListingRatingFields } from '@/lib/reviews';
+import { SITE_URL } from '@/lib/site';
 
 function slugify(name: string) {
   if (!name) return '';
@@ -24,7 +25,7 @@ function slugify(name: string) {
 
 export const dynamic = "force-dynamic";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 interface Attraction extends ListingRatingFields {
   id: string;

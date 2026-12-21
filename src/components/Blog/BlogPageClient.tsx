@@ -18,6 +18,7 @@ import {
 import type { InstagramPost } from '@/app/api/instagram/route';
 import type { FacebookPost } from '@/app/api/facebook/route';
 import { OurBlog } from '@/components/Blog/OurBlog';
+import { SITE_URL } from '@/lib/site';
 
 // ── Platform types ────────────────────────────────────────────────────────────
 
@@ -45,7 +46,7 @@ const platformMeta: Record<
     icon: BookOpen,
     label: 'Our Blog',
     handle: 'travellingsouthafrica.co.za',
-    profileUrl: 'https://travellingsouthafrica.co.za/instagram',
+    profileUrl: `${SITE_URL}/blog`,
   },
 };
 

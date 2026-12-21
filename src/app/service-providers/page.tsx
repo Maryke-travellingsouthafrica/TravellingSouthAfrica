@@ -4,6 +4,8 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
+import type { Metadata } from 'next';
+import { canonical } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +28,9 @@ async function getApprovedServiceProviders() {
       return [];
     }
 }
+
+
+export const metadata: Metadata = { alternates: canonical('/service-providers') };
 
 export default async function ServiceProvidersPage() {
   const serviceProviders = await getApprovedServiceProviders();

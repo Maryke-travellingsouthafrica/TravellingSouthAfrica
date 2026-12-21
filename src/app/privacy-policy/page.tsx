@@ -1,4 +1,9 @@
 import { Translatable } from '@/components/translatable';
+import type { Metadata } from 'next';
+import { canonical } from '@/lib/site';
+
+
+export const metadata: Metadata = { alternates: canonical('/privacy-policy') };
 
 export default function PrivacyPolicyPage() {
   return (

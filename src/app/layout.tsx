@@ -7,8 +7,9 @@ import { Footer } from '@/components/footer';
 import { LanguageProvider } from '@/contexts/language-context';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { FirestoreErrorBoundary } from '@/firebase/firestore/firestore-error-boundary';
+import { DEFAULT_OG_IMAGE, SITE_URL, defaultOpenGraph } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://travellingsouthafrica.co.za';
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -17,30 +18,15 @@ export const metadata: Metadata = {
     template: '%s | Travelling South Africa',
   },
   description: 'Travelling South Africa (Travel SA) – Your free comprehensive guide to provinces, towns, sights, routes, accommodations, restaurants & attractions in South Africa. Plan your trip today.',
-  openGraph: {
-    title: 'Travelling South Africa | Free Guide to Provinces, Towns, Sights & Routes 2026',
-    description: 'Your free, comprehensive guide to travelling South Africa. Discover the Rainbow Nation with our guides to provinces, towns, sights, routes, and trip planning tools.',
-    url: siteUrl,
-    siteName: 'Travelling South Africa',
-    images: [
-      {
-        url: 'https://i.ibb.co/nNDFjwr0/Why-2025-Is-Africas-Year-for-Travellers-1140x530.jpg', // Default OG image
-        width: 1140,
-        height: 530,
-      },
-    ],
-    locale: 'en_ZA',
-    type: 'website',
-  },
+  // No url and no canonical here: every page inherits these, and they used to tell Google each
+  // page was the homepage. Each page sets its own canonical instead.
+  openGraph: defaultOpenGraph,
   twitter: {
     card: 'summary_large_image',
     title: 'Travelling South Africa | Free Guide to Provinces, Towns, Sights & Routes 2026',
     description: 'Your free, comprehensive guide to travelling South Africa.',
-    images: ['https://i.ibb.co/nNDFjwr0/Why-2025-Is-Africas-Year-for-Travellers-1140x530.jpg'],
+    images: [DEFAULT_OG_IMAGE],
   },
-  alternates: {
-    canonical: '/',
-  }
 };
 
 const organizationSchema = {
