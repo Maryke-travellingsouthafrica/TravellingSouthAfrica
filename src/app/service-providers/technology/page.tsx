@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ShopsPage() {
   return (
     <ServiceProviderListings
-      category="Shop"
+      category="Shops"
       title="Shops"
       description="Browse a variety of shops for souvenirs, gifts, and local goods."
     />
