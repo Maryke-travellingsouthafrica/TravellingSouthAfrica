@@ -26,9 +26,14 @@ export function canonical(path: string): Metadata['alternates'] {
 }
 
 /**
- * Title, description and canonical for a page. The root layout's title template turns
- * `title` into "{title} | Travelling South Africa".
+ * Title, description, canonical and Open Graph for a page. The root layout's title template
+ * turns `title` into "{title} | Travelling South Africa"; og:url is the same address as the canonical.
  */
 export function pageMetadata({ title, description, path }: { title: string; description: string; path: string }): Metadata {
-  return { title, description, alternates: canonical(path) };
+  return {
+    title,
+    description,
+    alternates: canonical(path),
+    openGraph: { ...defaultOpenGraph, title: `${title} | Travelling South Africa`, description, url: path },
+  };
 }
