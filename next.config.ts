@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       { source: '/tools/directions', destination: '/service-providers/directions', statusCode: 301 },
       // Same category (Car Hire & Transport) as /service-providers/car-hire.
       { source: '/service-providers/vehicles', destination: '/service-providers/car-hire', statusCode: 301 },
+      // The Airlines category was renamed Activities (scripts/migrate-airlines-to-activities.ts).
+      { source: '/service-providers/airlines', destination: '/service-providers/activities', statusCode: 301 },
       // The blog used to live here.
       { source: '/instagram', destination: '/blog', statusCode: 301 },
     ];
