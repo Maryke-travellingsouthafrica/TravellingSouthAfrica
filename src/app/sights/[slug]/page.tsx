@@ -90,10 +90,10 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     };
   }
 
-  const title = `${dataForMeta.name} Guide | Travel South Africa | TravellingSA`;
+  const title = `${dataForMeta.name} Guide | Travelling South Africa`;
   
   return {
-    title,
+    title: { absolute: title },
     description: dataForMeta.description,
     alternates: {
       canonical: `/sights/${dataForMeta.slug}`,

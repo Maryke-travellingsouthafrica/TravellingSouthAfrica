@@ -96,7 +96,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
 
   const townName = event.townSlug ? towns.find((t) => t.slug === event.townSlug)?.name : undefined;
   const formattedDate = formatEventDateRange(event);
-  const title = `${event.title}${townName ? ` in ${townName}` : ''} | Travel SA | TravellingSA`;
+  const title = `${event.title}${townName ? ` in ${townName}` : ''} | Travelling South Africa`;
   const description = `${formattedDate ? `${formattedDate}. ` : ''}${event.description}`.slice(0, 300);
   const canonicalPath = getListingPath('event', { id: event.id, title: event.title });
   const shortDescription = `${formattedDate ? `${formattedDate}. ` : ''}${event.description}`
@@ -108,7 +108,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const previewImage = event.imageUrl || `${siteUrl}/2026%20Logo%20(1)-Photoroom.png`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: {
       canonical: canonicalPath,

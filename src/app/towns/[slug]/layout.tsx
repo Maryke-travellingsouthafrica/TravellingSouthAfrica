@@ -10,7 +10,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const town = towns.find((t) => t.slug === slug);
   if (!town) return {};
   const province = provinces.find((p) => p.slug === town.provinceSlug);
-  const title = `${town.name} Travel Guide | Travelling South Africa | Travel SA`;
+  const title = `${town.name} Travel Guide | Travelling South Africa`;
   const description = `Your travel guide to ${town.name}, ${province?.name || 'South Africa'}. Discover highlights, attractions, and more with Travelling South Africa (Travel SA).`;
   const path = `/towns/${town.slug}`;
   return {

@@ -24,11 +24,11 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
       };
     }
   
-    const title = `${route.name} Guide | South Africa Scenic Drive | Travel SA`;
+    const title = `${route.name} Guide | Travelling South Africa`;
     const description = `Your guide to driving the ${route.name} with Travelling South Africa (Travel SA). Discover key towns, highlights, and tips for this iconic South African route.`;
   
     return {
-      title,
+      title: { absolute: title },
       description,
       alternates: {
         canonical: `/routes/${route.slug}`,

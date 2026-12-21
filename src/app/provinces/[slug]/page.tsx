@@ -32,11 +32,11 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     };
   }
 
-  const title = `${province.name} Travel Guide | Travelling South Africa | Travel SA`;
+  const title = `${province.name} Travel Guide | Travelling South Africa`;
   const description = `Your complete travel guide to ${province.name} with Travelling South Africa (Travel SA). Discover the best towns, sights, and routes for your trip.`;
 
   return {
-    // absolute: the title already names the site, so skip the root "| Travelling South Africa" template (same as the town pages).
+    // absolute: the title already ends in the site name; the root template would add it again.
     title: { absolute: title },
     description,
     alternates: {

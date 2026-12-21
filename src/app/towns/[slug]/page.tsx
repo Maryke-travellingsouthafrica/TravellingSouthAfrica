@@ -38,7 +38,7 @@ export default function TownDetailPage() {
   useEffect(() => {
     if (staticTown) {
       const province = provinces.find(p => p.slug === staticTown.provinceSlug);
-      const newTitle = `${staticTown.name} Travel Guide | Travelling South Africa | Travel SA`;
+      const newTitle = `${staticTown.name} Travel Guide | Travelling South Africa`;
       const newDescription = `Your travel guide to ${staticTown.name}, ${province?.name || 'South Africa'}. Discover highlights, attractions, and more with Travelling South Africa (Travel SA).`;
       
       document.title = newTitle;
