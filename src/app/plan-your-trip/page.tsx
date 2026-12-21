@@ -6,16 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useUser } from '@/firebase';
 import { Lock } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect } from 'react';
 import { TripPlanner } from '@/components/trip-planner/trip-planner';
-import { PlanTripHero } from '@/components/trip-planner/page-hero';
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 
 export default function PlanYourTripPage() {
   const { user, isUserLoading } = useUser();
   
-  useEffect(() => {
-    document.title = 'Plan My Trip – Travelling South Africa';
-  }, []);
 
   if (isUserLoading) {
     return (
@@ -31,7 +28,7 @@ export default function PlanYourTripPage() {
         <TripPlanner user={user} />
       ) : (
         <>
-          <PlanTripHero />
+          <PageBanner banner={BANNERS.planMyTrip} />
           <div className="container mx-auto px-4 py-16 flex items-center justify-center">
               <Card className="max-w-md text-center">
               <CardHeader>

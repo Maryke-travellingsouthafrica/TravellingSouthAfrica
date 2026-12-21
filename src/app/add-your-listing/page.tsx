@@ -5,7 +5,8 @@ import { ListingFormTabs } from '@/components/add-listing/listing-form-tabs';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import { Translatable } from '@/components/translatable';
-import { AddListingHero } from '@/components/add-listing/add-listing-hero';
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
@@ -22,7 +23,7 @@ export default function AddYourListingPage() {
 
   return (
     <>
-      <AddListingHero />
+      <PageBanner banner={BANNERS.addYourListing} />
       <div className="container mx-auto px-4 py-16">
         {user ? (
           <ListingFormTabs user={user} />

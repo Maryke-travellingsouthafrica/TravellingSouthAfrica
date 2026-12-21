@@ -1,5 +1,7 @@
 "use client";
 
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import { useEffect, useState, useCallback } from 'react';
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
 import Link from 'next/link';
@@ -417,37 +419,23 @@ export default function BlogPage() {
 
   return (
     <>
-      {/* Hero */}
-      <section
-        className="relative bg-cover bg-center py-20 text-white"
-        style={{
-          backgroundImage:
-            "url('https://i.ibb.co/bj4CV8rW/578251416429199326767899.jpg')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="container relative mx-auto px-4 text-center">
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <ActiveIcon className="h-7 w-7 text-white/80" />
-            <h1 className="text-4xl font-bold font-headline md:text-5xl">
-              <Translatable text="Our Blog" />
-            </h1>
+      <PageBanner
+        banner={BANNERS.blog}
+        controls={
+          <div className="text-center">
+            <Link
+              href={profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+            >
+              <ActiveIcon className="h-4 w-4" />
+              <span>{handle}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-neutral-200">
-            <Translatable text="Follow along as we explore the beauty of South Africa — landscapes, wildlife, culture, and hidden gems." />
-          </p>
-          <Link
-            href={profileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-1.5 text-sm text-white/80 hover:text-white transition-colors"
-          >
-            <ActiveIcon className="h-4 w-4" />
-            <span>{handle}</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </section>
+        }
+      />
 
       {/* Posts */}
       <section className="py-16 lg:py-24">

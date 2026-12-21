@@ -1,5 +1,7 @@
 "use client";
 
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import { Translatable } from '@/components/translatable';
 import { towns } from '@/lib/data/towns';
 import { provinces } from '@/lib/data/provinces';
@@ -80,17 +82,7 @@ export default function TownsClient() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
-      <section className="relative bg-cover bg-center py-16 text-white" style={{ backgroundImage: "url('https://i.ibb.co/7tDhbF45/20484249406-c92d5b103a-k.jpg')" }}>
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="container relative mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-headline text-white md:text-5xl">
-            <Translatable text="Towns of South Africa" />
-          </h1>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-neutral-200">
-            <Translatable text="Explore the hundreds of towns and cities, from bustling metropolises to charming small villages, that form the heart of the nation." />
-          </p>
-        </div>
-      </section>
+      <PageBanner banner={BANNERS.towns} />
 
       <section className="py-16 lg:py-24">
         <div className="container mx-auto px-4">

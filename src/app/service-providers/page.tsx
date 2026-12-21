@@ -1,4 +1,5 @@
-import { Translatable } from '@/components/translatable';
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import { ServiceProviderDirectory } from '@/components/service-providers/service-provider-directory';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { initializeApp, getApps, getApp } from 'firebase/app';
@@ -42,17 +43,7 @@ export default async function ServiceProvidersPage() {
 
   return (
     <>
-      <section className="relative bg-cover bg-center py-16 text-white" style={{ backgroundImage: "url('https://i.ibb.co/xSfW78nr/foreign-exchange-1024x684.webp')" }}>
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="container relative mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-headline text-white md:text-5xl">
-            <Translatable text="Service Providers in South Africa" />
-          </h1>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-neutral-200">
-            <Translatable text="Enhance your trip with these helpful services and tools recommended by Travelling South Africa." />
-          </p>
-        </div>
-      </section>
+      <PageBanner banner={BANNERS.serviceProviders} />
 
       <section id="services" className="bg-background py-16 lg:py-24">
         <div className="container mx-auto px-4">

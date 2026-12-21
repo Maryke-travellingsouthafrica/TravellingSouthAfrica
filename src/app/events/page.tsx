@@ -1,3 +1,5 @@
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import Link from 'next/link';
 import { Translatable } from '@/components/translatable';
 import { ImageWithFallback } from '@/components/ui/image-with-fallback';
@@ -93,17 +95,7 @@ export default async function EventsPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <section className="relative bg-cover bg-center py-16 text-white" style={{ backgroundImage: "url('https://i.ibb.co/bj4CV8rW/578251416429199326767899.jpg')" }}>
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="container relative mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold font-headline text-white md:text-5xl">
-            <Translatable text="Upcoming Events" />
-          </h1>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-neutral-200">
-            <Translatable text="Festivals, markets, and local happenings from around South Africa." />
-          </p>
-        </div>
-      </section>
+      <PageBanner banner={BANNERS.events} />
 
       <section className="py-16 lg:py-24">
         <div className="container mx-auto px-4">

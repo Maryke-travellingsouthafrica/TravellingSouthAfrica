@@ -1,4 +1,6 @@
-import { AccommodationSearch } from '@/components/home/accommodation-search';
+import { AccommodationSearchBar } from '@/components/accommodations/accommodation-search-bar';
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import { Translatable } from '@/components/translatable';
 import { ListYourAccommodationForm } from '@/components/accommodations/list-your-accommodation-form';
 import { towns } from '@/lib/data/towns';
@@ -80,7 +82,11 @@ export default async function AccommodationsPage(props: { searchParams?: Promise
  
   return (
     <>
-      <AccommodationSearch />
+      <PageBanner
+        banner={BANNERS.accommodation}
+        title={town ? `Accommodation in ${town.name}` : 'Accommodation'}
+        controls={<AccommodationSearchBar className="[&>div]:border [&>div]:shadow-sm" />}
+      />
       <div className="container mx-auto px-4 py-16">
         <div className="text-center">
           <h2 className="text-3xl font-bold font-headline text-primary">

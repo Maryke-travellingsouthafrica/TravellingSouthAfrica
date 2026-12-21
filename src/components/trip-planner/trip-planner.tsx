@@ -56,7 +56,8 @@ import { FirestorePermissionError, errorEmitter } from '@/firebase';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import jsPDF from 'jspdf';
 import { Textarea } from '../ui/textarea';
-import { PlanTripHero } from './page-hero';
+import { PageBanner } from '@/components/page-banner';
+import { BANNERS } from '@/lib/banners';
 import { TripCreatorBar } from './trip-creator-bar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { AvailableServiceProviders } from './available-service-providers';
@@ -1496,7 +1497,7 @@ export function TripPlanner({ user }: { user: User }) {
           <>
             <div className="flex justify-between items-center flex-wrap gap-4">
                 <div className="flex items-center gap-2">
-                    <h1 className="text-3xl md:text-4xl font-bold font-headline text-primary">{selectedTrip.name}</h1>
+                    <h2 className="text-3xl md:text-4xl font-bold font-headline text-primary">{selectedTrip.name}</h2>
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleMinimizeTrip}>
                         <Minus className="h-5 w-5" />
                         <span className="sr-only">Minimize Trip</span>
@@ -1625,10 +1626,7 @@ export function TripPlanner({ user }: { user: User }) {
 
   return (
     <>
-      <div className="relative">
-        <PlanTripHero />
-        <TripCreatorBar onTripCreate={handleCreateTrip} />
-      </div>
+      <PageBanner banner={BANNERS.planMyTrip} controls={<TripCreatorBar onTripCreate={handleCreateTrip} />} />
 
       {isMobile ? (
         <div className="p-4" onClick={() => { if (selectedTrip) { handleMinimizeTrip(); } }}>
