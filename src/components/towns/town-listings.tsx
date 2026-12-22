@@ -69,7 +69,7 @@ export function TownListings({ townSlug, townName }: { townSlug: string; townNam
   return (
     <div className="mt-12 border-t pt-8">
       <h2 className="font-headline text-2xl font-bold mb-4">
-        <Translatable text="Accommodation & Service Listings" />
+        <Translatable text="Accommodation, Services & Events" />
       </h2>
 
       {isLoading ? (
