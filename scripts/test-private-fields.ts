@@ -321,7 +321,7 @@ describe('the list of public fields', () => {
   test('covers every field an admin can edit', () => {
     const updates = source('src/components/admin/admin-listings-panel.tsx').match(/const updates = \{([^}]*)\}/)![1];
     const fields = updates.split(',').map((field) => field.split(':')[0].trim()).filter(Boolean);
-    assert.equal(fields.length, 6);
+    assert.equal(fields.length, 7); // 7 since the admin can edit the description (Prompt 8)
     for (const field of fields) assert.ok(PUBLIC_FIELDS.includes(field), field);
   });
   test('the rules lock the same private fields', () => {
