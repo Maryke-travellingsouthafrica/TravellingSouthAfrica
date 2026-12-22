@@ -10,7 +10,7 @@ import { collection, doc, deleteDoc, where } from 'firebase/firestore';
 import { WithId } from '@/firebase/firestore/use-collection';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlusCircle, MapPin, Mountain, Bed, Trash2, Download, Sparkles, Car, ArrowRightLeft, ArrowUp, ArrowDown, ExternalLink, Route, Minus, X } from 'lucide-react';
+import { PlusCircle, MapPin, Mountain, Bed, Trash2, Download, Sparkles, Car, ArrowRightLeft, ArrowUp, ArrowDown, ExternalLink, Route, Minus, X, CalendarDays } from 'lucide-react';
 import { Translatable } from '../translatable';
 import { format } from 'date-fns';
 import { AddToTripDialog } from './add-to-trip-dialog';
@@ -81,6 +81,8 @@ import { BANNERS } from '@/lib/banners';
 import { TripCreatorBar } from './trip-creator-bar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { AvailableServiceProviders } from './available-service-providers';
+import { AvailableEvents } from './available-events';
+import { formatEventDateRange, getEventEndDayPassed, getEventStart } from '@/lib/events';
 
 
 interface Trip {
@@ -89,6 +91,7 @@ interface Trip {
   sightIds?: string[];
   accommodationIds?: string[];
   serviceProviderIds?: string[];
+  eventIds?: string[];
   createdAt?: { seconds: number; nanoseconds: number };
 }
 
@@ -1083,6 +1086,23 @@ export function TripPlanner({ user }: { user: User }) {
     return next;
   }, [selectedTrip, selectedItems]);
 
+  // Selected events by town, for the itinerary. Past events (an old trip can still hold them)
+  // are left out here and in the PDF; the Events panel doesn't list them either.
+  const eventsByTown = useMemo(() => {
+    const map = new Map<string, any[]>();
+    if (!visibleTrip || selectedItems?.tripId !== visibleTrip.id) return map;
+    const ids = new Set(visibleTrip.eventIds ?? []);
+    const now = new Date();
+    selectedItems.items.eventIds
+      .filter(item => ids.has(item.id) && !getEventEndDayPassed(item.data, now))
+      .sort((a, b) => (getEventStart(a.data)?.getTime() ?? Infinity) - (getEventStart(b.data)?.getTime() ?? Infinity))
+      .forEach(item => {
+        const slug = item.data.townSlug;
+        if (slug) map.set(slug, [...(map.get(slug) ?? []), item.data]);
+      });
+    return map;
+  }, [visibleTrip, selectedItems]);
+
   const handleSelectTrip = (trip: WithId<Trip>) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('tripId', trip.id);
@@ -1219,7 +1239,7 @@ export function TripPlanner({ user }: { user: User }) {
   };
 
 
-  const handleItemsSave = (itemType: 'sightIds' | 'accommodationIds' | 'serviceProviderIds', selectedSlugs: string[]) => {
+  const handleItemsSave = (itemType: SelectionField, selectedSlugs: string[]) => {
     if (!selectedTrip) return;
 
     updateTripItems(firestore, user.uid, selectedTrip.id, itemType, selectedSlugs);
@@ -1285,6 +1305,15 @@ export function TripPlanner({ user }: { user: User }) {
     const sightsData: any[] = inTrip('sightIds');
     const accommodationsData: any[] = inTrip('accommodationIds');
     const serviceProvidersData: any[] = inTrip('serviceProviderIds');
+    // Events print under their town, soonest first; past events are left out.
+    const pdfNow = new Date();
+    const pdfEventsByTown = new Map<string, any[]>();
+    inTrip('eventIds')
+        .filter(event => !getEventEndDayPassed(event, pdfNow))
+        .sort((a, b) => (getEventStart(a)?.getTime() ?? Infinity) - (getEventStart(b)?.getTime() ?? Infinity))
+        .forEach(event => {
+            if (event.townSlug) pdfEventsByTown.set(event.townSlug, [...(pdfEventsByTown.get(event.townSlug) ?? []), event]);
+        });
 
     const doc = new jsPDF();
     const pageHeight = doc.internal.pageSize.height;
@@ -1349,6 +1378,41 @@ export function TripPlanner({ user }: { user: User }) {
                         cursorY = margin;
                     }
                     doc.text(line, margin + 5, cursorY);
+                    cursorY += 5;
+                });
+            }
+
+            const townEvents = pdfEventsByTown.get(tripTown.slug) ?? [];
+            if (townEvents.length > 0) {
+                if (cursorY > pageHeight - 30) {
+                    doc.addPage();
+                    cursorY = margin;
+                }
+                cursorY += 2;
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Events', margin + 5, cursorY);
+                cursorY += 6;
+                doc.setFontSize(10);
+                townEvents.forEach(event => {
+                    if (cursorY > pageHeight - 25) {
+                        doc.addPage();
+                        cursorY = margin;
+                    }
+                    doc.setFont('helvetica', 'bold');
+                    const titleLines = doc.splitTextToSize(`- ${event.title}`, pageWidth - margin * 2 - 10);
+                    titleLines.forEach((line: string) => {
+                        doc.text(line, margin + 5, cursorY);
+                        cursorY += 5;
+                    });
+                    doc.setFont('helvetica', 'normal');
+                    // Events have dates but no times.
+                    const dates = formatEventDateRange(event);
+                    if (dates) {
+                        doc.text(`  Dates: ${dates}`, margin + 10, cursorY);
+                        cursorY += 5;
+                    }
+                    doc.text(`  Location: ${town.name}, ${province?.name || 'South Africa'}`, margin + 10, cursorY);
                     cursorY += 5;
                 });
             }
@@ -1651,6 +1715,21 @@ export function TripPlanner({ user }: { user: User }) {
                                                 </Button>
                                                 <AccordionTrigger className="w-8 hover:no-underline" />
                                             </div>
+                                            {(eventsByTown.get(town.slug)?.length ?? 0) > 0 && (
+                                                <ul className="pb-3 pl-10 pr-2 space-y-1">
+                                                    {eventsByTown.get(town.slug)!.map(event => (
+                                                        <li key={event.id} className="flex items-start gap-1.5 text-sm text-muted-foreground">
+                                                            <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                                                            <span>
+                                                                <Link href={getListingPath('event', { id: event.id, title: event.title })} target="_blank" className="font-medium text-foreground hover:underline">
+                                                                    {event.title}
+                                                                </Link>
+                                                                {formatEventDateRange(event) && <> · {formatEventDateRange(event)}</>}
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
                                             <AccordionContent>
                                                 <div className="pl-8 space-y-4">
                                                     <div>
@@ -1712,6 +1791,11 @@ export function TripPlanner({ user }: { user: User }) {
                   selectedTrip={visibleTrip}
                   firestore={firestore}
                   onSave={(ids) => handleItemsSave('serviceProviderIds', ids)}
+                />
+                <AvailableEvents
+                  selectedTrip={visibleTrip}
+                  firestore={firestore}
+                  onSave={(ids) => handleItemsSave('eventIds', ids)}
                 />
             </div>
             </>

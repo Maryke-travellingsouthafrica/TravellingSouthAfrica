@@ -25,6 +25,8 @@ export interface TripData {
   sightIds?: string[];
   accommodationIds?: string[];
   serviceProviderIds?: string[];
+  /** Added December 2026; older trips don't have it, so read it as `eventIds ?? []`. */
+  eventIds?: string[];
   createdAt?: any;
 }
 
@@ -35,6 +37,7 @@ export function createTrip(firestore: Firestore, tripData: Omit<TripData, 'creat
     sightIds: [],
     accommodationIds: [],
     serviceProviderIds: [],
+    eventIds: [],
     ...tripData,
     createdAt: serverTimestamp(),
   };
@@ -73,7 +76,7 @@ export function updateTripItems(
   firestore: Firestore,
   userId: string,
   tripId: string,
-  itemType: 'sightIds' | 'accommodationIds' | 'serviceProviderIds',
+  itemType: SelectionField,
   itemIds: string[]
 ) {
   const tripDocRef = doc(firestore, `users/${userId}/trips`, tripId);

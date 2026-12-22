@@ -15,8 +15,7 @@ import { towns } from '@/lib/data/towns';
  * leaves a trip, every selection that belongs to it leaves too (removeTownsFromTrip), and
  * selections whose town is no longer in the trip are never shown or printed.
  *
- * To add a type (events are next), give it a field on the trip doc and an entry here.
- *   eventIds: { collection: 'events', townSlugField: 'townSlug', label: ['event', 'events'] },
+ * To add a type, give it a field on the trip doc and an entry here.
  */
 export const TRIP_SELECTIONS = {
   accommodationIds: {
@@ -36,6 +35,12 @@ export const TRIP_SELECTIONS = {
     townSlugField: 'townSlug',
     townNameField: 'location',
     label: ['sight', 'sights'],
+  },
+  // Events have an optional townSlug; only events with one can be found for a trip.
+  eventIds: {
+    collection: 'events',
+    townSlugField: 'townSlug',
+    label: ['event', 'events'],
   },
 } as const satisfies Record<string, SelectionType>;
 
