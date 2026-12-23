@@ -8,3 +8,10 @@ export const ACTION_SECONDARY =
   'border border-[#0F4C81]/30 bg-white text-foreground hover:border-[#0F4C81]/50 hover:bg-[#0F4C81]/5 hover:text-foreground active:bg-[#0F4C81]/10 [&_svg]:text-[#0F4C81]';
 export const ACTION_GHOST =
   'border-transparent bg-transparent text-[#0F4C81] hover:bg-[#0F4C81]/10 hover:text-[#0F4C81] active:bg-[#0F4C81]/15';
+
+// Action row on the listing cards (Visit Website / Get Directions). Phones stack the buttons full width.
+// From sm up they sit side by side and share the width, but each keeps its full label (10rem or its
+// text, whichever is wider), so in a narrow card the second button wraps onto its own full-width line
+// instead of running past the card's edge.
+export const CARD_ACTION_ROW = 'flex flex-col gap-2 pt-4 mt-auto sm:flex-row sm:flex-wrap';
+export const CARD_ACTION_BUTTON = 'w-full sm:w-auto sm:flex-[1_1_10rem]';

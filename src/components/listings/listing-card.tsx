@@ -15,6 +15,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { GetDirectionsButton } from '@/components/listings/get-directions-button';
+import { CARD_ACTION_BUTTON, CARD_ACTION_ROW } from '@/components/listings/listing-action-styles';
 import { ShareButton } from '@/components/listings/share-button';
 import { RatingBadge } from '@/components/reviews/rating-stars';
 
@@ -183,9 +184,9 @@ export function ListingCard({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2 pt-4 mt-auto">
+        <div className={CARD_ACTION_ROW}>
           {websiteUrl && (
-            <Button asChild className="w-full sm:w-auto flex-1">
+            <Button asChild className={CARD_ACTION_BUTTON}>
               <a href={websiteUrl} target="_blank" rel="noopener noreferrer">
                 <Globe className="h-4 w-4 mr-2" />
                 Visit Website
@@ -193,7 +194,7 @@ export function ListingCard({
             </Button>
           )}
           {listing.physicalAddress && (
-            <GetDirectionsButton item={listing} className="w-full sm:w-auto flex-1" />
+            <GetDirectionsButton item={listing} className={CARD_ACTION_BUTTON} />
           )}
         </div>
 
