@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/site';
-import { COMPANY, companyPhone, informationOfficerPhone } from '@/lib/company';
+import { COMPANY, PAIA_PUBLISHED, companyPhone, informationOfficerPhone } from '@/lib/company';
 import { Translatable } from '@/components/translatable';
 import {
   Details,
@@ -26,6 +27,8 @@ export const metadata: Metadata = pageMetadata({
 // (see the TODO there); section 16 no longer says "subject to confirmation of the registered
 // company name", because the name is confirmed.
 export default function PaiaManualPage() {
+  if (!PAIA_PUBLISHED) notFound();
+
   return (
     <LegalPage
       title="PAIA Manual"

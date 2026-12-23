@@ -18,6 +18,13 @@ export const companyPhone = '+27 67 707 2988';
  */
 export const informationOfficerPhone = '+27 70 400 9093';
 
+/**
+ * Whether the PAIA Manual is published. TODO(client): it stays off until Charles confirms
+ * section 10.4 (where the data is hosted). While false, the footer leaves out the link, the
+ * sitemap leaves out /paia-manual and the page answers 404. Set it to true to publish all three.
+ */
+export const PAIA_PUBLISHED = false;
+
 export const COMPANY = {
   /** Registered name, exactly as on the CIPC registration. */
   legalName: 'TRAVELLING SOUTH AFRICA (Pty) Ltd',

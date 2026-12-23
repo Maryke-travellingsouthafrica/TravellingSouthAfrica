@@ -23,7 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Translatable } from './translatable';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, PAIA_PUBLISHED } from '@/lib/company';
 import { cn } from '@/lib/utils';
 
 /**
@@ -78,7 +78,8 @@ const columns: { heading: string; items: NavItem[] }[] = [
       { href: '/contact', name: 'Contact Us', icon: Mail },
       { href: '/privacy-policy', name: 'Privacy Policy', icon: ShieldCheck },
       { href: '/terms-and-conditions', name: 'Terms & Conditions', icon: FileText },
-      { href: '/paia-manual', name: 'PAIA Manual', icon: FileCheck },
+      // Shown once the PAIA Manual is published (see PAIA_PUBLISHED).
+      ...(PAIA_PUBLISHED ? [{ href: '/paia-manual', name: 'PAIA Manual', icon: FileCheck }] : []),
     ],
   },
 ];

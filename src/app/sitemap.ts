@@ -7,6 +7,7 @@ import { getPostUrl, getPublishedPosts } from '@/lib/blog';
 import { getListingUrl } from '@/lib/listing-links';
 import { getAllPublicListings } from '@/lib/public-listings';
 import { SITE_URL } from '@/lib/site';
+import { PAIA_PUBLISHED } from '@/lib/company';
 
 const siteUrl = SITE_URL;
 
@@ -43,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/contact',
     '/privacy-policy',
     '/terms-and-conditions',
-    '/paia-manual',
+    ...(PAIA_PUBLISHED ? ['/paia-manual'] : []),
     '/about',
   ].map((path) => ({
     url: `${siteUrl}${path}`,
